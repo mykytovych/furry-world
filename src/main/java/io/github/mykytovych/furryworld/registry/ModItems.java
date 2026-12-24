@@ -43,6 +43,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> FOX_SPAWN_EGG = ITEMS.registerItem("fox_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.FOX, 0xD9702B, 0xFFEFD9, properties));
 
+    public static final DeferredItem<DeferredSpawnEggItem> WOLF_SPAWN_EGG = ITEMS.registerItem("wolf_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.WOLF, 0x5E626C, 0xB03A32, properties));
+
     private ModItems() {
     }
 }

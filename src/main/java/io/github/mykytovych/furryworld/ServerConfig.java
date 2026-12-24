@@ -33,6 +33,30 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Barbarian wolves. Restart the world after changing the spawn numbers.").push("wolves");
+    }
+
+    public static final ModConfigSpec.IntValue WOLF_SPAWN_WEIGHT = BUILDER
+            .comment("How often wolves are picked when a monster spawns. A zombie has about 100. 0 turns natural spawning off.")
+            .worldRestart()
+            .defineInRange("spawn_weight", 60, 0, 1000);
+
+    public static final ModConfigSpec.IntValue WOLF_MIN_PACK_SIZE = BUILDER
+            .comment("Smallest pack.")
+            .worldRestart()
+            .defineInRange("min_pack_size", 2, 1, 16);
+
+    public static final ModConfigSpec.IntValue WOLF_MAX_PACK_SIZE = BUILDER
+            .comment("Biggest pack.")
+            .worldRestart()
+            .defineInRange("max_pack_size", 3, 1, 16);
+
+    public static final ModConfigSpec.IntValue WOLF_DETECTION_RADIUS = BUILDER
+            .comment("How far away, in blocks, a wolf notices a player.")
+            .defineInRange("detection_radius", 24, 1, 128);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
