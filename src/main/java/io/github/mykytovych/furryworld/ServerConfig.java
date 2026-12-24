@@ -57,6 +57,36 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Herder dogs.").push("herders");
+    }
+
+    public static final ModConfigSpec.IntValue HERDER_TENDING_RADIUS = BUILDER
+            .comment("How far away, in blocks, a herder looks for farm animals.")
+            .defineInRange("tending_radius", 16, 1, 64);
+
+    public static final ModConfigSpec.IntValue HERDER_TENDING_INTERVAL = BUILDER
+            .comment("How many seconds a herder rests between two animals.")
+            .defineInRange("tending_interval", 20, 1, 3600);
+
+    public static final ModConfigSpec.IntValue HERDER_MAX_HERD_SIZE = BUILDER
+            .comment("A herder breeds animals only while there are fewer animals of that kind around him. 0 turns breeding off.")
+            .defineInRange("max_herd_size", 8, 0, 256);
+
+    public static final ModConfigSpec.IntValue HERDER_FOOD_COUNT = BUILDER
+            .comment("How many pieces of food a herder gives to each player once per game day.")
+            .defineInRange("food_count", 2, 1, 64);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Guardian bears.").push("guardians");
+    }
+
+    public static final ModConfigSpec.IntValue GUARDIAN_DETECTION_RADIUS = BUILDER
+            .comment("How far away, in blocks, a guardian notices hostile mobs.")
+            .defineInRange("detection_radius", 24, 1, 128);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

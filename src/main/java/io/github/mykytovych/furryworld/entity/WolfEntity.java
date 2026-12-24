@@ -1,6 +1,7 @@
 package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -43,7 +43,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** A barbarian. He roams the surface at night in small packs and attacks players on sight. */
+/** A barbarian. He roams the surface at night in small packs and attacks players and residents on sight. */
 public class WolfEntity extends Monster implements GeoEntity, VariantHolder<WolfVariant> {
     private static final String VARIANT_KEY = "Variant";
     private static final String ATTACK_CONTROLLER = "attack";
@@ -81,7 +81,8 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, null));
+        targetSelector.addGoal(3, new DetectionTargetGoal<>(this, ResidentEntity.class, null));
     }
 
     @Override

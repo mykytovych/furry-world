@@ -13,5 +13,11 @@
   "item.furry_world.fox_spawn_egg": "Яйце призову лисиці-жителя",
   "entity.furry_world.fox": "Лисиця",
   "item.furry_world.wolf_spawn_egg": "Яйце призову вовка-варвара",
-  "entity.furry_world.wolf": "Вовк-варвар"
+  "entity.furry_world.wolf": "Вовк-варвар",
+  "item.furry_world.dog_spawn_egg": "Яйце призову пса-скотаря",
+  "entity.furry_world.dog": "Пес-скотар",
+  "item.furry_world.bear_spawn_egg": "Яйце призову ведмедя-охоронця",
+  "entity.furry_world.bear": "Ведмідь-охоронець",
+  "message.furry_world.herder.shared_food": "Скотар ділиться з вами їжею",
+  "message.furry_world.herder.come_tomorrow": "Сьогодні він уже ділився з вами їжею. Приходьте завтра"
 }
