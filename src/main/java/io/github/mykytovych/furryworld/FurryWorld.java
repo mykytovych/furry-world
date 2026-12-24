@@ -3,6 +3,7 @@ package io.github.mykytovych.furryworld;
 import com.mojang.logging.LogUtils;
 import io.github.mykytovych.furryworld.registry.ModBlocks;
 import io.github.mykytovych.furryworld.registry.ModCreativeTabs;
+import io.github.mykytovych.furryworld.registry.ModEntities;
 import io.github.mykytovych.furryworld.registry.ModItems;
 import io.github.mykytovych.furryworld.registry.ModPlacementModifiers;
 import net.neoforged.bus.api.IEventBus;
@@ -18,9 +19,11 @@ public final class FurryWorld {
 
     public FurryWorld(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModPlacementModifiers.TYPES.register(modEventBus);
+        modEventBus.addListener(ModEntities::createAttributes);
 
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
     }

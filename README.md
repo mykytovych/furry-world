@@ -8,6 +8,7 @@ The mod is in early development.
 
 - **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
 - **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
+- **Resident fox**: walks on two legs and comes in three fur colors: red, snow and silver. For now he only wanders around, and you can spawn him with a spawn egg.
 
 ## Settings
 

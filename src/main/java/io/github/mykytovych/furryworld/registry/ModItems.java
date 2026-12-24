@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -38,6 +39,9 @@ public final class ModItems {
     public static final DeferredItem<HoeItem> OWONITE_HOE = ITEMS.registerItem("owonite_hoe",
             properties -> new HoeItem(ModTiers.OWONITE,
                     properties.attributes(HoeItem.createAttributes(ModTiers.OWONITE, -2.5F, -0.5F))));
+
+    public static final DeferredItem<DeferredSpawnEggItem> FOX_SPAWN_EGG = ITEMS.registerItem("fox_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.FOX, 0xD9702B, 0xFFEFD9, properties));
 
     private ModItems() {
     }

@@ -9,5 +9,7 @@
   "item.furry_world.owonite_shovel": "Лопата з ОвОніту",
   "item.furry_world.owonite_hoe": "Мотика з ОвОніту",
   "advancements.furry_world.mine_owonite.title": "I crave that mineral",
-  "advancements.furry_world.mine_owonite.description": "Здобудьте свій перший ОвОніт"
+  "advancements.furry_world.mine_owonite.description": "Здобудьте свій перший ОвОніт",
+  "item.furry_world.fox_spawn_egg": "Яйце призову лисиці-жителя",
+  "entity.furry_world.fox": "Лисиця"
 }
