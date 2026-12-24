@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_owonite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:owonite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "furry_world:owonite_sword",
+      "furry_world:owonite_pickaxe",
+      "furry_world:owonite_axe",
+      "furry_world:owonite_shovel",
+      "furry_world:owonite_hoe"
+    ]
+  }
+}

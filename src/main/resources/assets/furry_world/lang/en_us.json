@@ -1,1 +1,13 @@
-{}
+{
+  "itemGroup.furry_world": "Furry World",
+  "block.furry_world.owonite_ore": "Owonite Ore",
+  "block.furry_world.deepslate_owonite_ore": "Deepslate Owonite Ore",
+  "item.furry_world.owonite": "Owonite",
+  "item.furry_world.owonite_sword": "Owonite Sword",
+  "item.furry_world.owonite_pickaxe": "Owonite Paw Pickaxe",
+  "item.furry_world.owonite_axe": "Owonite Axe",
+  "item.furry_world.owonite_shovel": "Owonite Shovel",
+  "item.furry_world.owonite_hoe": "Owonite Hoe",
+  "advancements.furry_world.mine_owonite.title": "I crave that mineral",
+  "advancements.furry_world.mine_owonite.description": "Mine your first Owonite"
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:owonite_ore",
+              "furry_world:deepslate_owonite_ore"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "furry_world:owonite_from_smelting_owonite_ore",
+      "furry_world:owonite_from_blasting_owonite_ore",
+      "furry_world:owonite_from_smelting_deepslate_owonite_ore",
+      "furry_world:owonite_from_blasting_deepslate_owonite_ore"
+    ]
+  }
+}

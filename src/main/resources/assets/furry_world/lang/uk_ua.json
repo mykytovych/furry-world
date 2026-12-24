@@ -1,0 +1,13 @@
+{
+  "itemGroup.furry_world": "Furry World",
+  "block.furry_world.owonite_ore": "Руда ОвОніту",
+  "block.furry_world.deepslate_owonite_ore": "Глибосланцева руда ОвОніту",
+  "item.furry_world.owonite": "ОвОніт",
+  "item.furry_world.owonite_sword": "Меч з ОвОніту",
+  "item.furry_world.owonite_pickaxe": "Лапа-кирка з ОвОніту",
+  "item.furry_world.owonite_axe": "Сокира з ОвОніту",
+  "item.furry_world.owonite_shovel": "Лопата з ОвОніту",
+  "item.furry_world.owonite_hoe": "Мотика з ОвОніту",
+  "advancements.furry_world.mine_owonite.title": "I crave that mineral",
+  "advancements.furry_world.mine_owonite.description": "Здобудьте свій перший ОвОніт"
+}

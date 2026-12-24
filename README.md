@@ -2,7 +2,16 @@
 
 A Minecraft mod that adds settlements of anthropomorphic animals to the Overworld. There is no trading: you earn reputation, and the settlement shares food, help and fursuit patterns with you.
 
-The mod is in early development. Right now it is only an empty mod that loads.
+The mod is in early development.
+
+## What is in the mod now
+
+- **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
+- **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
+
+## Settings
+
+Ore frequency, ore heights and the paw pickaxe speed are in `config/furry_world-server.toml`. Ore changes only affect newly generated chunks.
 
 ## Requirements
 

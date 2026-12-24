@@ -1,0 +1,7 @@
+{
+  "parent": "furry_world:block/ore_overlay",
+  "textures": {
+    "base": "minecraft:block/stone",
+    "overlay": "furry_world:block/owonite_ore_overlay"
+  }
+}

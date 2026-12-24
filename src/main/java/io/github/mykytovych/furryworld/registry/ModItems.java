@@ -1,0 +1,44 @@
+package io.github.mykytovych.furryworld.registry;
+
+import io.github.mykytovych.furryworld.FurryWorld;
+import io.github.mykytovych.furryworld.item.PawPickaxeItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FurryWorld.MOD_ID);
+
+    public static final DeferredItem<BlockItem> OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.OWONITE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_OWONITE_ORE);
+    public static final DeferredItem<Item> OWONITE = ITEMS.registerSimpleItem("owonite");
+
+    public static final DeferredItem<SwordItem> OWONITE_SWORD = ITEMS.registerItem("owonite_sword",
+            properties -> new SwordItem(ModTiers.OWONITE,
+                    properties.attributes(SwordItem.createAttributes(ModTiers.OWONITE, 3, -2.4F))));
+
+    public static final DeferredItem<PawPickaxeItem> OWONITE_PICKAXE = ITEMS.registerItem("owonite_pickaxe",
+            properties -> new PawPickaxeItem(ModTiers.OWONITE,
+                    properties.attributes(PickaxeItem.createAttributes(ModTiers.OWONITE, 1.0F, -2.8F))));
+
+    public static final DeferredItem<AxeItem> OWONITE_AXE = ITEMS.registerItem("owonite_axe",
+            properties -> new AxeItem(ModTiers.OWONITE,
+                    properties.attributes(AxeItem.createAttributes(ModTiers.OWONITE, 5.5F, -3.05F))));
+
+    public static final DeferredItem<ShovelItem> OWONITE_SHOVEL = ITEMS.registerItem("owonite_shovel",
+            properties -> new ShovelItem(ModTiers.OWONITE,
+                    properties.attributes(ShovelItem.createAttributes(ModTiers.OWONITE, 1.5F, -3.0F))));
+
+    public static final DeferredItem<HoeItem> OWONITE_HOE = ITEMS.registerItem("owonite_hoe",
+            properties -> new HoeItem(ModTiers.OWONITE,
+                    properties.attributes(HoeItem.createAttributes(ModTiers.OWONITE, -2.5F, -0.5F))));
+
+    private ModItems() {
+    }
+}

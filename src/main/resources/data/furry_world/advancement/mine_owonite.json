@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:story/iron_tools",
+  "display": {
+    "icon": {
+      "id": "furry_world:owonite"
+    },
+    "title": {
+      "translate": "advancements.furry_world.mine_owonite.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.mine_owonite.description"
+    }
+  },
+  "criteria": {
+    "has_owonite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:owonite",
+              "furry_world:owonite_ore",
+              "furry_world:deepslate_owonite_ore"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
