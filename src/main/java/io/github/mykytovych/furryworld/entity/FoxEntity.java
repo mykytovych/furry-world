@@ -7,12 +7,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /** An unemployed settlement resident. He wanders around and has no job yet. */
@@ -29,11 +25,9 @@ public class FoxEntity extends ResidentEntity<FoxVariant> {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        super.registerGoals();
         goalSelector.addGoal(1, new PanicGoal(this, 1.5));
-        goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8));
-        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.8));
     }
 
     @Override

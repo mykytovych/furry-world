@@ -55,6 +55,19 @@ public final class ServerConfig {
             .comment("How far away, in blocks, a wolf notices a player.")
             .defineInRange("detection_radius", 24, 1, 128);
 
+    public static final ModConfigSpec.IntValue WOLF_SETTLEMENT_DISTANCE = BUILDER
+            .comment("Wolves do not spawn closer than this many blocks to a settlement stand.")
+            .defineInRange("settlement_distance", 64, 0, 128);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("All peaceful residents: foxes, dogs and bears.").push("residents");
+    }
+
+    public static final ModConfigSpec.IntValue RESIDENT_HEALING_INTERVAL = BUILDER
+            .comment("Outside of combat a resident restores 1 health (half a heart) every this many seconds. 0 turns healing off.")
+            .defineInRange("healing_interval", 10, 0, 3600);
+
     static {
         BUILDER.pop();
         BUILDER.comment("Herder dogs.").push("herders");
@@ -84,6 +97,29 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue GUARDIAN_DETECTION_RADIUS = BUILDER
             .comment("How far away, in blocks, a guardian notices hostile mobs.")
             .defineInRange("detection_radius", 24, 1, 128);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Settlements. Changes of the distances only affect newly generated chunks.").push("settlements");
+    }
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_SPACING = BUILDER
+            .comment("Average distance between settlements, in chunks. Vanilla villages use 34.")
+            .worldRestart()
+            .defineInRange("spacing", 18, 4, 4096);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_SEPARATION = BUILDER
+            .comment("Smallest distance between settlements, in chunks. It has to be lower than spacing.")
+            .worldRestart()
+            .defineInRange("separation", 6, 0, 4095);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_MAX_HEIGHT_DIFFERENCE = BUILDER
+            .comment("A settlement appears only where the ground differs in height by no more than this many blocks.")
+            .defineInRange("max_height_difference", 10, 1, 256);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_RADIUS = BUILDER
+            .comment("How far from the stand, in blocks, residents walk. A resident closer than this to a stand joins the settlement.")
+            .defineInRange("radius", 32, 8, 128);
 
     static {
         BUILDER.pop();

@@ -2,6 +2,7 @@ package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
+import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -66,11 +67,12 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
                 .add(Attributes.MOVEMENT_SPEED, 0.27);
     }
 
-    /** Like other monsters he needs darkness, but he stays out of caves. */
+    /** Like other monsters he needs darkness, but he stays out of caves and away from settlements. */
     public static boolean checkSpawnRules(EntityType<WolfEntity> type, ServerLevelAccessor level, MobSpawnType spawnType,
             BlockPos pos, RandomSource random) {
         return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ())
-                && checkMonsterSpawnRules(type, level, spawnType, pos, random);
+                && checkMonsterSpawnRules(type, level, spawnType, pos, random)
+                && Settlements.findNearest(level.getLevel(), pos, ServerConfig.WOLF_SETTLEMENT_DISTANCE.get()).isEmpty();
     }
 
     @Override

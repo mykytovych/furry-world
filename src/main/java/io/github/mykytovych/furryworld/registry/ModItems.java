@@ -18,6 +18,7 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.OWONITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_OWONITE_ORE);
+    public static final DeferredItem<BlockItem> SETTLEMENT_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.SETTLEMENT_STAND);
     public static final DeferredItem<Item> OWONITE = ITEMS.registerSimpleItem("owonite");
 
     public static final DeferredItem<SwordItem> OWONITE_SWORD = ITEMS.registerItem("owonite_sword",

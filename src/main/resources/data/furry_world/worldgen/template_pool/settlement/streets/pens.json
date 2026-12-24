@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "furry_world:settlement/street_pens",
+        "projection": "terrain_matching",
+        "processors": "furry_world:settlement_street"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "furry_world:block/settlement_stand"
+    },
+    "facing=east": {
+      "model": "furry_world:block/settlement_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "furry_world:block/settlement_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "furry_world:block/settlement_stand",
+      "y": 270
+    }
+  }
+}

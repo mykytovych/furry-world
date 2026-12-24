@@ -7,6 +7,8 @@ import io.github.mykytovych.furryworld.registry.ModCreativeTabs;
 import io.github.mykytovych.furryworld.registry.ModEntities;
 import io.github.mykytovych.furryworld.registry.ModItems;
 import io.github.mykytovych.furryworld.registry.ModPlacementModifiers;
+import io.github.mykytovych.furryworld.registry.ModPoiTypes;
+import io.github.mykytovych.furryworld.registry.ModStructures;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -25,6 +27,8 @@ public final class FurryWorld {
         ModCreativeTabs.TABS.register(modEventBus);
         ModPlacementModifiers.TYPES.register(modEventBus);
         ModBiomeModifiers.SERIALIZERS.register(modEventBus);
+        ModPoiTypes.TYPES.register(modEventBus);
+        ModStructures.register(modEventBus);
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
 

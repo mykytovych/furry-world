@@ -19,5 +19,6 @@
   "item.furry_world.bear_spawn_egg": "Guardian Bear Spawn Egg",
   "entity.furry_world.bear": "Guardian Bear",
   "message.furry_world.herder.shared_food": "The herder shares his food with you",
-  "message.furry_world.herder.come_tomorrow": "He has already shared food with you today. Come back tomorrow"
+  "message.furry_world.herder.come_tomorrow": "He has already shared food with you today. Come back tomorrow",
+  "block.furry_world.settlement_stand": "Settlement Stand"
 }

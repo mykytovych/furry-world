@@ -19,5 +19,6 @@
   "item.furry_world.bear_spawn_egg": "Яйце призову ведмедя-охоронця",
   "entity.furry_world.bear": "Ведмідь-охоронець",
   "message.furry_world.herder.shared_food": "Скотар ділиться з вами їжею",
-  "message.furry_world.herder.come_tomorrow": "Сьогодні він уже ділився з вами їжею. Приходьте завтра"
+  "message.furry_world.herder.come_tomorrow": "Сьогодні він уже ділився з вами їжею. Приходьте завтра",
+  "block.furry_world.settlement_stand": "Стенд поселення"
 }

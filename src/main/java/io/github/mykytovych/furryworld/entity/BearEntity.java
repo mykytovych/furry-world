@@ -10,14 +10,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -25,7 +21,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DefaultAnimations;
 
-/** A guardian. He attacks barbarians and other hostile mobs on sight and fights back when he is hurt. */
+/** A guardian. He attacks barbarians and other hostile mobs that come to his settlement and fights back when he is hurt. */
 public class BearEntity extends ResidentEntity<BearVariant> {
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String SWING_ANIMATION = "swing";
@@ -46,13 +42,12 @@ public class BearEntity extends ResidentEntity<BearVariant> {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        super.registerGoals();
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
-        goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.65));
-        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.65));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Mob.class, target -> target instanceof Enemy));
+        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Mob.class,
+                target -> target instanceof Enemy && isWithinRestriction(target.blockPosition())));
     }
 
     @Override

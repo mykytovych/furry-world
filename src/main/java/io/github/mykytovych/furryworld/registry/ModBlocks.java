@@ -1,12 +1,14 @@
 package io.github.mykytovych.furryworld.registry;
 
 import io.github.mykytovych.furryworld.FurryWorld;
+import io.github.mykytovych.furryworld.block.SettlementStandBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -27,6 +29,16 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .strength(4.5F, 3.0F)
                     .sound(SoundType.DEEPSLATE)));
+
+    /** It cannot be broken in survival: every settlement always keeps its stand. */
+    public static final DeferredBlock<SettlementStandBlock> SETTLEMENT_STAND = BLOCKS.registerBlock("settlement_stand",
+            SettlementStandBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .sound(SoundType.WOOD)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK));
 
     private ModBlocks() {
     }

@@ -1,0 +1,8 @@
+{
+  "type": "furry_world:settlement",
+  "biomes": "#furry_world:has_structure/settlement",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "furry_world:settlement/square"
+}
