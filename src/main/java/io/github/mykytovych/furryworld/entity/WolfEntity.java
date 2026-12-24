@@ -1,0 +1,173 @@
+package io.github.mykytovych.furryworld.entity;
+
+import io.github.mykytovych.furryworld.ServerConfig;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.levelgen.Heightmap;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.constant.DefaultAnimations;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+/** A barbarian. He roams the surface at night in small packs and attacks players on sight. */
+public class WolfEntity extends Monster implements GeoEntity, VariantHolder<WolfVariant> {
+    private static final String VARIANT_KEY = "Variant";
+    private static final String ATTACK_CONTROLLER = "attack";
+    private static final String SWING_ANIMATION = "swing";
+    private static final int ANIMATION_BLEND_TICKS = 5;
+    private static final EntityDataAccessor<Integer> VARIANT =
+            SynchedEntityData.defineId(WolfEntity.class, EntityDataSerializers.INT);
+
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+
+    public WolfEntity(EntityType<? extends WolfEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 24.0)
+                .add(Attributes.ARMOR, 2.0)
+                .add(Attributes.ATTACK_DAMAGE, 4.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.27);
+    }
+
+    /** Like other monsters he needs darkness, but he stays out of caves. */
+    public static boolean checkSpawnRules(EntityType<WolfEntity> type, ServerLevelAccessor level, MobSpawnType spawnType,
+            BlockPos pos, RandomSource random) {
+        return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ())
+                && checkMonsterSpawnRules(type, level, spawnType, pos, random);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, false));
+        goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide()) {
+            getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(ServerConfig.WOLF_DETECTION_RADIUS.get());
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        triggerAnim(ATTACK_CONTROLLER, SWING_ANIMATION);
+        return super.doHurtTarget(target);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(VARIANT, WolfVariant.GRAY.ordinal());
+    }
+
+    @Override
+    public WolfVariant getVariant() {
+        return WolfVariant.byId(entityData.get(VARIANT));
+    }
+
+    @Override
+    public void setVariant(WolfVariant variant) {
+        entityData.set(VARIANT, variant.ordinal());
+    }
+
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
+            @Nullable SpawnGroupData spawnGroupData) {
+        setVariant(Util.getRandom(WolfVariant.values(), level.getRandom()));
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString(VARIANT_KEY, getVariant().getSerializedName());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains(VARIANT_KEY)) {
+            WolfVariant.CODEC.parse(NbtOps.INSTANCE, tag.get(VARIANT_KEY)).result().ifPresent(this::setVariant);
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.WOLF_GROWL;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.WOLF_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.WOLF_DEATH;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "movement", ANIMATION_BLEND_TICKS,
+                state -> state.setAndContinue(movementAnimation(state))));
+        controllers.add(new AnimationController<>(this, ATTACK_CONTROLLER, 0, state -> PlayState.STOP)
+                .triggerableAnim(SWING_ANIMATION, DefaultAnimations.ATTACK_SWING));
+    }
+
+    private RawAnimation movementAnimation(AnimationState<WolfEntity> state) {
+        if (!state.isMoving()) {
+            return DefaultAnimations.IDLE;
+        }
+        return isAggressive() ? DefaultAnimations.RUN : DefaultAnimations.WALK;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animationCache;
+    }
+}

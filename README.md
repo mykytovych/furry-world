@@ -9,10 +9,11 @@ The mod is in early development.
 - **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
 - **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
 - **Resident fox**: walks on two legs and comes in three fur colors: red, snow and silver. For now he only wanders around, and you can spawn him with a spawn egg.
+- **Barbarian wolf**: a hostile mob with a club. He comes in gray, black and brown, roams the surface at night in packs of 2-3 and attacks players on sight.
 
 ## Settings
 
-Ore frequency, ore heights and the paw pickaxe speed are in `config/furry_world-server.toml`. Ore changes only affect newly generated chunks.
+Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players. Ore changes only affect newly generated chunks. Wolf spawn changes need a world restart.
 
 ## Requirements
 
