@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:sweet_berries",
+  "min_count": 8,
+  "max_count": 16,
+  "asker": "furry_world:fox"
+}

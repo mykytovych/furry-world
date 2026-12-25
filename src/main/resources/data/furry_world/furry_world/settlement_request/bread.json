@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:bread",
+  "min_count": 5,
+  "max_count": 10,
+  "asker": "furry_world:fox"
+}

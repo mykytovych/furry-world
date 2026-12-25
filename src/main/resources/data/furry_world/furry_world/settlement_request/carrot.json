@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:carrot",
+  "min_count": 12,
+  "max_count": 24,
+  "asker": "furry_world:dog"
+}

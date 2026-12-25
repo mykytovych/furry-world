@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:hay_block",
+  "min_count": 3,
+  "max_count": 6,
+  "asker": "furry_world:dog"
+}

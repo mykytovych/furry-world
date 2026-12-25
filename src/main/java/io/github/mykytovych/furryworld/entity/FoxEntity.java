@@ -1,5 +1,6 @@
 package io.github.mykytovych.furryworld.entity;
 
+import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -11,7 +12,7 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.level.Level;
 
-/** An unemployed settlement resident. He wanders around and has no job yet. */
+/** An unemployed settlement resident. He wanders around, has no job yet and hides in houses at night. */
 public class FoxEntity extends ResidentEntity<FoxVariant> {
     public FoxEntity(EntityType<? extends FoxEntity> type, Level level) {
         super(type, level);
@@ -26,7 +27,8 @@ public class FoxEntity extends ResidentEntity<FoxVariant> {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(1, new PanicGoal(this, 1.5));
+        goalSelector.addGoal(1, new HideInBuildingGoal(this));
+        goalSelector.addGoal(2, new PanicGoal(this, 1.5));
         goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.8));
     }
 

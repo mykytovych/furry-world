@@ -4,7 +4,7 @@
     {
       "weight": 1,
       "element": {
-        "element_type": "minecraft:single_pool_element",
+        "element_type": "furry_world:settlement",
         "location": "furry_world:settlement/street_houses",
         "projection": "terrain_matching",
         "processors": "furry_world:settlement_street"

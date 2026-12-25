@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:cobblestone",
+  "min_count": 32,
+  "max_count": 64,
+  "asker": "furry_world:bear"
+}

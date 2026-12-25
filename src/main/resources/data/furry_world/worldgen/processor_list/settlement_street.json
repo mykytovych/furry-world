@@ -18,19 +18,6 @@
         },
         {
           "input_predicate": {
-            "predicate_type": "minecraft:block_match",
-            "block": "minecraft:coarse_dirt"
-          },
-          "location_predicate": {
-            "predicate_type": "minecraft:block_match",
-            "block": "minecraft:water"
-          },
-          "output_state": {
-            "Name": "minecraft:spruce_planks"
-          }
-        },
-        {
-          "input_predicate": {
             "predicate_type": "minecraft:random_block_match",
             "block": "minecraft:dirt_path",
             "probability": 0.12
@@ -52,7 +39,7 @@
             "predicate_type": "minecraft:always_true"
           },
           "output_state": {
-            "Name": "minecraft:coarse_dirt"
+            "Name": "minecraft:packed_mud"
           }
         }
       ]

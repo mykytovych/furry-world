@@ -2,11 +2,14 @@ package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
+import io.github.mykytovych.furryworld.world.Settlements;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -14,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -21,7 +25,10 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.constant.DefaultAnimations;
 
-/** A guardian. He attacks barbarians and other hostile mobs that come to his settlement and fights back when he is hurt. */
+/**
+ * A guardian. He attacks barbarians and other hostile mobs that come to his settlement, as well as
+ * players with a bad reputation, and fights back when he is hurt.
+ */
 public class BearEntity extends ResidentEntity<BearVariant> {
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String SWING_ANIMATION = "swing";
@@ -46,8 +53,14 @@ public class BearEntity extends ResidentEntity<BearVariant> {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.65));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Mob.class,
+        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, this::isEnemyOfSettlement));
+        targetSelector.addGoal(3, new DetectionTargetGoal<>(this, Mob.class,
                 target -> target instanceof Enemy && isWithinRestriction(target.blockPosition())));
+    }
+
+    private boolean isEnemyOfSettlement(LivingEntity player) {
+        return getHome() != null && isWithinRestriction(player.blockPosition())
+                && Settlements.getReputation((ServerLevel) level(), getHome(), player.getUUID()) < 0;
     }
 
     @Override
