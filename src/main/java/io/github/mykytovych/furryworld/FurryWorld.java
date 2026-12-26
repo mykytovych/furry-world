@@ -7,6 +7,7 @@ import io.github.mykytovych.furryworld.registry.ModAttachments;
 import io.github.mykytovych.furryworld.registry.ModBiomeModifiers;
 import io.github.mykytovych.furryworld.registry.ModBlocks;
 import io.github.mykytovych.furryworld.registry.ModCreativeTabs;
+import io.github.mykytovych.furryworld.registry.ModEffects;
 import io.github.mykytovych.furryworld.registry.ModEntities;
 import io.github.mykytovych.furryworld.registry.ModItems;
 import io.github.mykytovych.furryworld.registry.ModPlacementModifiers;
@@ -28,6 +29,7 @@ public final class FurryWorld {
     public FurryWorld(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModEffects.EFFECTS.register(modEventBus);
         ModArmorMaterials.MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);

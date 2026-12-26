@@ -14,6 +14,10 @@ public final class ModTiers {
     public static final Tier UWUNITE = new SimpleTier(
             BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1800, 8.5F, 3.5F, 12, () -> Ingredient.of(ModItems.UWUNITE));
 
+    /** Better gold: very fast, easy to enchant and very fragile, but mines the same blocks as stone. */
+    public static final Tier TOTONITE = new SimpleTier(
+            BlockTags.INCORRECT_FOR_STONE_TOOL, 40, 14.0F, 1.0F, 26, () -> Ingredient.of(ModItems.TOTONITE));
+
     private ModTiers() {
     }
 }

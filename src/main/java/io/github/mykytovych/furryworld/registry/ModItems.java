@@ -71,6 +71,30 @@ public final class ModItems {
             properties -> new HoeItem(ModTiers.UWUNITE,
                     properties.attributes(HoeItem.createAttributes(ModTiers.UWUNITE, -3.5F, 0.0F))));
 
+    public static final DeferredItem<BlockItem> TOTONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOTONITE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_TOTONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_TOTONITE_ORE);
+    public static final DeferredItem<Item> TOTONITE = ITEMS.registerSimpleItem("totonite");
+
+    public static final DeferredItem<SwordItem> TOTONITE_SWORD = ITEMS.registerItem("totonite_sword",
+            properties -> new SwordItem(ModTiers.TOTONITE,
+                    properties.attributes(SwordItem.createAttributes(ModTiers.TOTONITE, 3, -2.0F))));
+
+    public static final DeferredItem<PawPickaxeItem> TOTONITE_PICKAXE = ITEMS.registerItem("totonite_pickaxe",
+            properties -> new PawPickaxeItem(ModTiers.TOTONITE,
+                    properties.attributes(PickaxeItem.createAttributes(ModTiers.TOTONITE, 1.0F, -2.8F))));
+
+    public static final DeferredItem<AxeItem> TOTONITE_AXE = ITEMS.registerItem("totonite_axe",
+            properties -> new AxeItem(ModTiers.TOTONITE,
+                    properties.attributes(AxeItem.createAttributes(ModTiers.TOTONITE, 6.0F, -3.0F))));
+
+    public static final DeferredItem<ShovelItem> TOTONITE_SHOVEL = ITEMS.registerItem("totonite_shovel",
+            properties -> new ShovelItem(ModTiers.TOTONITE,
+                    properties.attributes(ShovelItem.createAttributes(ModTiers.TOTONITE, 1.5F, -3.0F))));
+
+    public static final DeferredItem<HoeItem> TOTONITE_HOE = ITEMS.registerItem("totonite_hoe",
+            properties -> new HoeItem(ModTiers.TOTONITE,
+                    properties.attributes(HoeItem.createAttributes(ModTiers.TOTONITE, -1.0F, -2.0F))));
+
     public static final Map<FursuitPart, DeferredItem<FursuitPatternItem>> FURSUIT_PATTERNS = registerForEachPart(
             part -> ITEMS.registerItem(part.itemName() + "_pattern", FursuitPatternItem::new, new Item.Properties().stacksTo(1)));
 
