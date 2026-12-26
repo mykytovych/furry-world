@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:bone_meal",
+  "min_count": 8,
+  "max_count": 16,
+  "asker": "furry_world:dog"
+}

@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:wheat",
+  "min_count": 16,
+  "max_count": 32,
+  "asker": "furry_world:dog"
+}

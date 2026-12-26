@@ -1,7 +1,13 @@
 package io.github.mykytovych.furryworld.registry;
 
 import io.github.mykytovych.furryworld.FurryWorld;
+import io.github.mykytovych.furryworld.item.FursuitItem;
+import io.github.mykytovych.furryworld.item.FursuitPart;
+import io.github.mykytovych.furryworld.item.FursuitPatternItem;
 import io.github.mykytovych.furryworld.item.PawPickaxeItem;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.HoeItem;
@@ -18,6 +24,7 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.OWONITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_OWONITE_ORE);
+    public static final DeferredItem<BlockItem> SETTLEMENT_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.SETTLEMENT_STAND);
     public static final DeferredItem<Item> OWONITE = ITEMS.registerSimpleItem("owonite");
 
     public static final DeferredItem<SwordItem> OWONITE_SWORD = ITEMS.registerItem("owonite_sword",
@@ -40,12 +47,32 @@ public final class ModItems {
             properties -> new HoeItem(ModTiers.OWONITE,
                     properties.attributes(HoeItem.createAttributes(ModTiers.OWONITE, -2.5F, -0.5F))));
 
+    public static final Map<FursuitPart, DeferredItem<FursuitPatternItem>> FURSUIT_PATTERNS = registerForEachPart(
+            part -> ITEMS.registerItem(part.itemName() + "_pattern", FursuitPatternItem::new, new Item.Properties().stacksTo(1)));
+
+    public static final Map<FursuitPart, DeferredItem<FursuitItem>> FURSUIT = registerForEachPart(
+            part -> ITEMS.registerItem(part.itemName(), properties -> new FursuitItem(part, properties)));
+
     public static final DeferredItem<DeferredSpawnEggItem> FOX_SPAWN_EGG = ITEMS.registerItem("fox_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.FOX, 0xD9702B, 0xFFEFD9, properties));
 
     public static final DeferredItem<DeferredSpawnEggItem> WOLF_SPAWN_EGG = ITEMS.registerItem("wolf_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.WOLF, 0x5E626C, 0xB03A32, properties));
 
+    public static final DeferredItem<DeferredSpawnEggItem> DOG_SPAWN_EGG = ITEMS.registerItem("dog_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.DOG, 0x6FB98A, 0xE3BE6A, properties));
+
+    public static final DeferredItem<DeferredSpawnEggItem> BEAR_SPAWN_EGG = ITEMS.registerItem("bear_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.BEAR, 0x6B4630, 0x2B9188, properties));
+
     private ModItems() {
+    }
+
+    private static <T extends Item> Map<FursuitPart, DeferredItem<T>> registerForEachPart(Function<FursuitPart, DeferredItem<T>> register) {
+        Map<FursuitPart, DeferredItem<T>> items = new EnumMap<>(FursuitPart.class);
+        for (FursuitPart part : FursuitPart.values()) {
+            items.put(part, register.apply(part));
+        }
+        return items;
     }
 }

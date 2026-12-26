@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "furry_world:item/fursuit_legs_pattern"
+  }
+}

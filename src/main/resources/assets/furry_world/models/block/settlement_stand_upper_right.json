@@ -1,0 +1,298 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks",
+    "post": "minecraft:block/stripped_spruce_log",
+    "beam": "minecraft:block/spruce_planks",
+    "roof": "minecraft:block/warped_planks",
+    "board": "furry_world:block/settlement_stand"
+  },
+  "elements": [
+    {
+      "from": [
+        10,
+        0,
+        6.5
+      ],
+      "to": [
+        13,
+        12,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            4,
+            6,
+            16
+          ],
+          "texture": "#post"
+        },
+        "south": {
+          "uv": [
+            10,
+            4,
+            13,
+            16
+          ],
+          "texture": "#post"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            4,
+            9.5,
+            16
+          ],
+          "texture": "#post"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            4,
+            9.5,
+            16
+          ],
+          "texture": "#post"
+        },
+        "up": {
+          "uv": [
+            10,
+            6.5,
+            13,
+            9.5
+          ],
+          "texture": "#post"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        11,
+        11,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.25,
+            1.25,
+            4.0,
+            4.0
+          ],
+          "texture": "#board"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            9.25,
+            10.75,
+            12.0
+          ],
+          "texture": "#board"
+        },
+        "east": {
+          "uv": [
+            7,
+            5,
+            9,
+            16
+          ],
+          "texture": "#beam"
+        },
+        "up": {
+          "uv": [
+            0,
+            7,
+            11,
+            9
+          ],
+          "texture": "#beam"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        4.5
+      ],
+      "to": [
+        14,
+        13,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            3,
+            16,
+            5
+          ],
+          "texture": "#roof"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            14,
+            5
+          ],
+          "texture": "#roof"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            3,
+            11.5,
+            5
+          ],
+          "texture": "#roof"
+        },
+        "up": {
+          "uv": [
+            0,
+            4.5,
+            14,
+            11.5
+          ],
+          "texture": "#roof"
+        },
+        "down": {
+          "uv": [
+            0,
+            4.5,
+            14,
+            11.5
+          ],
+          "texture": "#roof"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        3
+      ],
+      "to": [
+        16,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            16,
+            4
+          ],
+          "texture": "#roof"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            16,
+            4
+          ],
+          "texture": "#roof"
+        },
+        "east": {
+          "uv": [
+            3,
+            2,
+            13,
+            4
+          ],
+          "texture": "#roof"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ],
+          "texture": "#roof"
+        },
+        "down": {
+          "uv": [
+            0,
+            3,
+            16,
+            13
+          ],
+          "texture": "#roof"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        5.5
+      ],
+      "to": [
+        12,
+        16,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            16,
+            2
+          ],
+          "texture": "#roof"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            12,
+            2
+          ],
+          "texture": "#roof"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            2
+          ],
+          "texture": "#roof"
+        },
+        "up": {
+          "uv": [
+            0,
+            5.5,
+            12,
+            10.5
+          ],
+          "texture": "#roof"
+        },
+        "down": {
+          "uv": [
+            0,
+            5.5,
+            12,
+            10.5
+          ],
+          "texture": "#roof"
+        }
+      }
+    }
+  ]
+}

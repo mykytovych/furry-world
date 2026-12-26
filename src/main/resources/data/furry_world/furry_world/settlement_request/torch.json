@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:torch",
+  "min_count": 16,
+  "max_count": 32,
+  "asker": "furry_world:bear"
+}

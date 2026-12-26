@@ -55,6 +55,196 @@ public final class ServerConfig {
             .comment("How far away, in blocks, a wolf notices a player.")
             .defineInRange("detection_radius", 24, 1, 128);
 
+    public static final ModConfigSpec.IntValue WOLF_SETTLEMENT_DISTANCE = BUILDER
+            .comment("Wolves do not spawn closer than this many blocks to a settlement stand.")
+            .defineInRange("settlement_distance", 64, 0, 128);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("All peaceful residents: foxes, dogs and bears.").push("residents");
+    }
+
+    public static final ModConfigSpec.IntValue RESIDENT_HEALING_INTERVAL = BUILDER
+            .comment("Outside of combat a resident restores 1 health (half a heart) every this many seconds. 0 turns healing off.")
+            .defineInRange("healing_interval", 10, 0, 3600);
+
+    public static final ModConfigSpec.IntValue RESIDENT_DANGER_RADIUS = BUILDER
+            .comment("Foxes and dogs hide in houses when a wolf is closer than this many blocks.")
+            .defineInRange("danger_radius", 20, 0, 64);
+
+    public static final ModConfigSpec.IntValue RESIDENT_FLEE_RADIUS = BUILDER
+            .comment("Foxes and dogs run away from a wolf they can see closer than this many blocks, even out of a house. 0 turns this off.")
+            .defineInRange("flee_radius", 8, 0, 64);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Herder dogs.").push("herders");
+    }
+
+    public static final ModConfigSpec.IntValue HERDER_TENDING_RADIUS = BUILDER
+            .comment("How far away, in blocks, a herder looks for farm animals.")
+            .defineInRange("tending_radius", 16, 1, 64);
+
+    public static final ModConfigSpec.IntValue HERDER_TENDING_INTERVAL = BUILDER
+            .comment("How many seconds a herder rests between two animals.")
+            .defineInRange("tending_interval", 20, 1, 3600);
+
+    public static final ModConfigSpec.IntValue HERDER_MAX_HERD_SIZE = BUILDER
+            .comment("A herder breeds animals only while there are fewer animals of that kind around him. 0 turns breeding off.")
+            .defineInRange("max_herd_size", 8, 0, 256);
+
+    public static final ModConfigSpec.IntValue HERDER_FOOD_COUNT = BUILDER
+            .comment("How many pieces of food a herder gives to each player once per game day.")
+            .defineInRange("food_count", 2, 1, 64);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Guardian bears.").push("guardians");
+    }
+
+    public static final ModConfigSpec.IntValue GUARDIAN_DETECTION_RADIUS = BUILDER
+            .comment("How far away, in blocks, a guardian notices hostile mobs.")
+            .defineInRange("detection_radius", 24, 1, 128);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Settlements. Changes of the distances only affect newly generated chunks.").push("settlements");
+    }
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_SPACING = BUILDER
+            .comment("Average distance between settlements, in chunks. Vanilla villages use 34.")
+            .worldRestart()
+            .defineInRange("spacing", 18, 4, 4096);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_SEPARATION = BUILDER
+            .comment("Smallest distance between settlements, in chunks. It has to be lower than spacing.")
+            .worldRestart()
+            .defineInRange("separation", 6, 0, 4095);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_MAX_HEIGHT_DIFFERENCE = BUILDER
+            .comment("A settlement appears only where the ground differs in height by no more than this many blocks.")
+            .defineInRange("max_height_difference", 10, 1, 256);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_RADIUS = BUILDER
+            .comment("How far from the stand, in blocks, residents walk. A resident closer than this to a stand joins the settlement.")
+            .defineInRange("radius", 32, 8, 128);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Barbarian raids on settlements. The game rules doMobSpawning and disableRaids turn them off too.").push("raids");
+    }
+
+    public static final ModConfigSpec.DoubleValue RAID_NIGHT_CHANCE = BUILDER
+            .comment("Chance that a settlement is raided in a night a player spends there. 0 turns raids off.")
+            .defineInRange("night_chance", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue RAID_PLAYER_RADIUS = BUILDER
+            .comment("A raid starts only when a player is closer than this many blocks to the stand.")
+            .defineInRange("player_radius", 48, 1, 128);
+
+    public static final ModConfigSpec.IntValue RAID_SPAWN_DISTANCE = BUILDER
+            .comment("How far from the stand, in blocks, the pack appears.")
+            .defineInRange("spawn_distance", 48, 16, 96);
+
+    public static final ModConfigSpec.IntValue RAID_MIN_WOLVES = BUILDER
+            .comment("Smallest number of wolves in a raid.")
+            .defineInRange("min_wolves", 4, 1, 32);
+
+    public static final ModConfigSpec.IntValue RAID_MAX_WOLVES = BUILDER
+            .comment("Biggest number of wolves in a raid.")
+            .defineInRange("max_wolves", 6, 1, 32);
+
+    public static final ModConfigSpec.IntValue RAID_MAX_DURATION = BUILDER
+            .comment("After this many seconds the wolves give up. Nobody gets points for such a raid.")
+            .defineInRange("max_duration", 600, 60, 3600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Foxes that travel with players.").push("companions");
+    }
+
+    public static final ModConfigSpec.IntValue COMPANION_LOOT_RADIUS = BUILDER
+            .comment("A companion picks up items closer than this many blocks to his player. 0 turns this off.")
+            .defineInRange("loot_radius", 10, 0, 32);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("What the parts of a fursuit do. Take a part off and put it on again after changing the numbers.").push("fursuit");
+    }
+
+    public static final ModConfigSpec.BooleanValue FURSUIT_NIGHT_VISION = BUILDER
+            .comment("Whether the head gives night vision.")
+            .define("night_vision", true);
+
+    public static final ModConfigSpec.DoubleValue FURSUIT_FALL_PROTECTION = BUILDER
+            .comment("How much of the fall damage the body with the tail takes away. 1 means all of it.")
+            .defineInRange("fall_protection", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue FURSUIT_SPEED_BONUS = BUILDER
+            .comment("How much faster the legs make a player. 0.1 means 10%.")
+            .defineInRange("speed_bonus", 0.1, 0.0, 2.0);
+
+    public static final ModConfigSpec.DoubleValue FURSUIT_STEP_VOLUME = BUILDER
+            .comment("Volume of steps in the paws compared to usual ones. Sculk sensors and wardens never notice them.")
+            .defineInRange("step_volume", 0.2, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Reputation of players in settlements.").push("reputation");
+    }
+
+    public static final ModConfigSpec.IntValue REPUTATION_REQUEST = BUILDER
+            .comment("Points for a completed request from the stand.")
+            .defineInRange("request", 10, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_WOLF_KILL = BUILDER
+            .comment("Points for killing a wolf near a settlement.")
+            .defineInRange("wolf_kill", 3, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_WOLF_KILL_RADIUS = BUILDER
+            .comment("How far from the stand, in blocks, killed wolves count. They do not spawn closer than wolves.settlement_distance.")
+            .defineInRange("wolf_kill_radius", 96, 0, 256);
+
+    public static final ModConfigSpec.IntValue REPUTATION_RAID_REPELLED = BUILDER
+            .comment("Points for a repelled raid. Every player who hurt at least one of the wolves gets them.")
+            .defineInRange("raid_repelled", 20, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_RESIDENT_HIT = BUILDER
+            .comment("Points lost for hitting a resident.")
+            .defineInRange("resident_hit", 10, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_RESIDENT_KILL = BUILDER
+            .comment("Points lost for killing a resident.")
+            .defineInRange("resident_kill", 50, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_THEFT = BUILDER
+            .comment("Points lost for every kind of item taken from a settlement chest.")
+            .defineInRange("theft", 5, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_BLOCK_BREAK = BUILDER
+            .comment("Points lost for breaking a block of a settlement building.")
+            .defineInRange("block_break", 2, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_DAILY_RECOVERY = BUILDER
+            .comment("How many points a negative reputation gets back each game day.")
+            .defineInRange("daily_recovery", 1, 0, 1000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_ACQUAINTANCE = BUILDER
+            .comment("Points needed to become an acquaintance.")
+            .defineInRange("acquaintance", 25, 1, 10000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_FRIEND = BUILDER
+            .comment("Points needed to become a friend.")
+            .defineInRange("friend", 60, 1, 10000);
+
+    public static final ModConfigSpec.IntValue REPUTATION_FAMILY = BUILDER
+            .comment("Points needed to become one of their own.")
+            .defineInRange("family", 120, 1, 10000);
+
+    public static final ModConfigSpec.IntValue REQUESTS_PER_DAY = BUILDER
+            .comment("How many requests each player gets in a settlement every game day.")
+            .defineInRange("requests_per_day", 3, 0, 5);
+
     static {
         BUILDER.pop();
     }

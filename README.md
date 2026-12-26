@@ -6,14 +6,35 @@ The mod is in early development.
 
 ## What is in the mod now
 
+- **Settlements**: small villages with a square, houses, animal pens, a guard tower, a storage barn with a chest and a stand in the middle. They appear on fairly flat ground in plains, forests, meadows, taigas, savannas and snowy plains. Foxes, dogs and bears live there and stay close to home. To find one, use `/locate structure furry_world:settlement`. Foxes and dogs hide in houses at night and when a barbarian wolf is near.
+- **Reputation**: every settlement remembers each player separately. Use the stand to see your reputation and to complete daily requests. Killing wolves nearby helps too. Hitting residents, taking things from the storage chest and breaking buildings makes it worse. Bears attack enemies, and dogs share food only with acquaintances. If nobody is left alive in a settlement, its requests stop and your reputation there no longer changes.
+- **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Foxes and dogs hide during a raid and run away from wolves that get close. The game rules `disableRaids` and `doMobSpawning` turn night raids off.
+- **Companion**: a fox travels with friends of his settlement. Right-click him to take him along. He follows you, picks up items around you and brings them over, but leaves things that players threw away. Right-click him again to make him wait, and sneak and right-click to send him home. You can have one companion at a time. If monsters or an accident would kill him, he drops his bag and flees home. He does not travel to other dimensions.
 - **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
 - **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
-- **Resident fox**: walks on two legs and comes in three fur colors: red, snow and silver. For now he only wanders around, and you can spawn him with a spawn egg.
-- **Barbarian wolf**: a hostile mob with a club. He comes in gray, black and brown, roams the surface at night in packs of 2-3 and attacks players on sight.
+- **Fursuit**: four wearable parts that protect like iron armor. Take the patterns from a settlement stand as your reputation grows, then craft each part from its pattern, any wool and Owonite. Crafting does not use the pattern up. The head gives night vision, the body with a tail halves fall damage, the paw pants make you 10% faster, and the paws make your steps quiet, so sculk sensors and wardens do not notice them. Wolves do not attack a player in the full suit unless that player hits them first.
+- **Resident fox**: walks on two legs and comes in three fur colors: red, snow and silver. He wanders around the settlement and can become your companion. Then he carries a backpack.
+- **Barbarian wolf**: a hostile mob with a club. He comes in gray, black and brown, roams the surface at night in packs of 2-3 and attacks players and residents on sight. Players come first, then bears. He does not spawn near settlements.
+- **Herder dog**: a green resident in a straw hat. He looks after cows, sheep, pigs, chickens and goats: heals them, helps their young grow and breeds them while the herd is small. Right-click him and he shares food with you once per game day, if his settlement knows you.
+- **Guardian bear**: a big resident with a halberd. He attacks barbarian wolves and other hostile mobs on sight, except creepers. He leaves players alone until they hit him or become enemies of his settlement.
+
+The dog and the bear have three fur colors each. Every resident slowly heals when he is not fighting and has a spawn egg.
 
 ## Settings
 
-Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players. Ore changes only affect newly generated chunks. Wolf spawn changes need a world restart.
+Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.
+
+### Reputation levels
+
+| Level | Points | What it gives |
+|---|---|---|
+| Enemy | below 0 | bears attack you |
+| Stranger | 0-24 | requests on the stand |
+| Acquaintance | 25-59 | food from herders once per game day, pattern of the fursuit paws |
+| Friend | 60-119 | a fox can become your companion, patterns of the fursuit pants and body |
+| One of Their Own | 120+ | pattern of the fursuit head |
+
+Operators can set their reputation in the nearest settlement with `/furry_world reputation <points>` and start a raid there with `/furry_world raid`. Requests come from data packs: `data/<namespace>/furry_world/settlement_request/`.
 
 ## Requirements
 

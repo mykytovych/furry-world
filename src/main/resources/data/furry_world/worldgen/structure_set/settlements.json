@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "furry_world:settlement",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "furry_world:settlement",
+    "salt": 1864207315,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
+  }
+}
