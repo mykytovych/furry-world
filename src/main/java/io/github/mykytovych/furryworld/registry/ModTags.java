@@ -13,6 +13,8 @@ public final class ModTags {
     public static final TagKey<EntityType<?>> LIVESTOCK = TagKey.create(Registries.ENTITY_TYPE, id("livestock"));
     /** Food that herders share with players. */
     public static final TagKey<Item> HERDER_FOOD = TagKey.create(Registries.ITEM, id("herder_food"));
+    /** Tools that slowly heal the player who holds them. */
+    public static final TagKey<Item> HEALING_TOOLS = TagKey.create(Registries.ITEM, id("healing_tools"));
 
     /** Blocks in a settlement that anybody may break without upsetting its residents. */
     public static final TagKey<Block> SETTLEMENT_GROUND = TagKey.create(Registries.BLOCK, id("settlement_ground"));

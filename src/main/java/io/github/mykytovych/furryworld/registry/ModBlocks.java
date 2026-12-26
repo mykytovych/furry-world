@@ -30,6 +30,21 @@ public final class ModBlocks {
                     .strength(4.5F, 3.0F)
                     .sound(SoundType.DEEPSLATE)));
 
+    public static final DeferredBlock<DropExperienceBlock> UWUNITE_ORE = BLOCKS.register("uwunite_ore",
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0F, 3.0F)));
+
+    public static final DeferredBlock<DropExperienceBlock> DEEPSLATE_UWUNITE_ORE = BLOCKS.register("deepslate_uwunite_ore",
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops()
+                    .strength(4.5F, 3.0F)
+                    .sound(SoundType.DEEPSLATE)));
+
     /** It cannot be broken in survival: every settlement always keeps its stand. */
     public static final DeferredBlock<SettlementStandBlock> SETTLEMENT_STAND = BLOCKS.registerBlock("settlement_stand",
             SettlementStandBlock::new, BlockBehaviour.Properties.of()

@@ -1,0 +1,7 @@
+{
+  "parent": "furry_world:block/ore_overlay",
+  "textures": {
+    "base": "minecraft:block/deepslate",
+    "overlay": "furry_world:block/uwunite_ore_overlay"
+  }
+}
