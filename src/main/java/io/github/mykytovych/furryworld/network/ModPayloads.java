@@ -17,5 +17,7 @@ public final class ModPayloads {
         registrar.playToClient(StandPayload.TYPE, StandPayload.STREAM_CODEC, (payload, context) -> StandScreen.receive(payload));
         registrar.playToServer(CompleteRequestPayload.TYPE, CompleteRequestPayload.STREAM_CODEC, (payload, context) ->
                 SettlementRequests.complete((ServerPlayer) context.player(), payload.stand(), payload.day(), payload.index()));
+        registrar.playToServer(TakePatternPayload.TYPE, TakePatternPayload.STREAM_CODEC, (payload, context) ->
+                SettlementRequests.takePattern((ServerPlayer) context.player(), payload.stand(), payload.part()));
     }
 }

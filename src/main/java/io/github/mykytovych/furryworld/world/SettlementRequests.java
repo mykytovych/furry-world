@@ -1,6 +1,7 @@
 package io.github.mykytovych.furryworld.world;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.item.FursuitPart;
 import io.github.mykytovych.furryworld.network.StandPayload;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
 import io.github.mykytovych.furryworld.world.SettlementData.PlayerRecord;
@@ -17,6 +18,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The daily requests on a settlement stand. All players have their own ones, and they change each game day. */
@@ -34,8 +37,7 @@ public final class SettlementRequests {
     /** Takes the requested items from the player, if there are enough, and adds reputation. */
     public static void complete(ServerPlayer player, BlockPos stand, long day, int index) {
         ServerLevel level = player.serverLevel();
-        if (!stand.closerToCenterThan(player.position(), MAX_DISTANCE)
-                || !level.getPoiManager().existsAtPosition(ModPoiTypes.SETTLEMENT_STAND.getKey(), stand)) {
+        if (!canUse(player, stand)) {
             return;
         }
         List<StandPayload.Request> requests = findRequests(level, stand, player.getUUID());
@@ -50,6 +52,25 @@ public final class SettlementRequests {
             }
         }
         sendStand(player, stand, false);
+    }
+
+    /** Gives the player a fursuit pattern, if the settlement trusts them enough and they do not carry one already. */
+    public static void takePattern(ServerPlayer player, BlockPos stand, FursuitPart part) {
+        ServerLevel level = player.serverLevel();
+        if (!canUse(player, stand)) {
+            return;
+        }
+        ItemStack pattern = new ItemStack(part.pattern());
+        if (Settlements.isInhabited(level, stand) && !player.getInventory().contains(pattern)
+                && ReputationLevel.of(Settlements.getReputation(level, stand, player.getUUID())).compareTo(part.level()) >= 0) {
+            ItemHandlerHelper.giveItemToPlayer(player, pattern);
+        }
+        sendStand(player, stand, false);
+    }
+
+    private static boolean canUse(ServerPlayer player, BlockPos stand) {
+        return stand.closerToCenterThan(player.position(), MAX_DISTANCE)
+                && player.serverLevel().getPoiManager().existsAtPosition(ModPoiTypes.SETTLEMENT_STAND.getKey(), stand);
     }
 
     private static void sendStand(ServerPlayer player, BlockPos stand, boolean open) {

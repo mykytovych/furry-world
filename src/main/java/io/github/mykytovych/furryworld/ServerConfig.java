@@ -169,6 +169,27 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("What the parts of a fursuit do. Take a part off and put it on again after changing the numbers.").push("fursuit");
+    }
+
+    public static final ModConfigSpec.BooleanValue FURSUIT_NIGHT_VISION = BUILDER
+            .comment("Whether the head gives night vision.")
+            .define("night_vision", true);
+
+    public static final ModConfigSpec.DoubleValue FURSUIT_FALL_PROTECTION = BUILDER
+            .comment("How much of the fall damage the body with the tail takes away. 1 means all of it.")
+            .defineInRange("fall_protection", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue FURSUIT_SPEED_BONUS = BUILDER
+            .comment("How much faster the legs make a player. 0.1 means 10%.")
+            .defineInRange("speed_bonus", 0.1, 0.0, 2.0);
+
+    public static final ModConfigSpec.DoubleValue FURSUIT_STEP_VOLUME = BUILDER
+            .comment("Volume of steps in the paws compared to usual ones. Sculk sensors and wardens never notice them.")
+            .defineInRange("step_volume", 0.2, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
         BUILDER.comment("Reputation of players in settlements.").push("reputation");
     }
 

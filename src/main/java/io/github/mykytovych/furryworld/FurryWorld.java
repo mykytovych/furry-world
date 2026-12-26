@@ -2,6 +2,7 @@ package io.github.mykytovych.furryworld;
 
 import com.mojang.logging.LogUtils;
 import io.github.mykytovych.furryworld.network.ModPayloads;
+import io.github.mykytovych.furryworld.registry.ModArmorMaterials;
 import io.github.mykytovych.furryworld.registry.ModAttachments;
 import io.github.mykytovych.furryworld.registry.ModBiomeModifiers;
 import io.github.mykytovych.furryworld.registry.ModBlocks;
@@ -27,6 +28,7 @@ public final class FurryWorld {
     public FurryWorld(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModArmorMaterials.MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModPlacementModifiers.TYPES.register(modEventBus);

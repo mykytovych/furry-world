@@ -1,7 +1,9 @@
 package io.github.mykytovych.furryworld.client;
 
+import io.github.mykytovych.furryworld.item.FursuitPart;
 import io.github.mykytovych.furryworld.network.CompleteRequestPayload;
 import io.github.mykytovych.furryworld.network.StandPayload;
+import io.github.mykytovych.furryworld.network.TakePatternPayload;
 import io.github.mykytovych.furryworld.world.ReputationLevel;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +28,8 @@ public class StandScreen extends Screen {
     private static final int ROW_HEIGHT = 24;
     private static final int BUTTON_WIDTH = 60;
     private static final int BUTTON_HEIGHT = 18;
-    private static final int FOOTER_HEIGHT = 20;
+    private static final int PATTERNS_HEIGHT = PatternButton.SIZE + 14;
+    private static final int PATTERN_GAP = 4;
 
     private static final int COLOR_FRAME = 0xFF5B3D25;
     private static final int COLOR_FRAME_LIGHT = 0xFF85603A;
@@ -38,6 +41,7 @@ public class StandScreen extends Screen {
 
     private StandPayload stand;
     private final List<Button> buttons = new ArrayList<>();
+    private final List<PatternButton> patternButtons = new ArrayList<>();
     private List<FormattedCharSequence> description = List.of();
     private int left;
     private int top;
@@ -63,7 +67,7 @@ public class StandScreen extends Screen {
         ReputationLevel level = ReputationLevel.of(stand.reputation());
         Component text = stand.inhabited() ? level.description() : Component.translatable("gui.furry_world.stand.abandoned");
         description = font.split(text, WIDTH - 2 * MARGIN);
-        panelHeight = stand.inhabited() ? requestsY() + stand.requests().size() * ROW_HEIGHT + FOOTER_HEIGHT
+        panelHeight = stand.inhabited() ? requestsY() + stand.requests().size() * ROW_HEIGHT + PATTERNS_HEIGHT
                 : DESCRIPTION_Y + description.size() * LINE_HEIGHT + MARGIN;
         left = (width - WIDTH) / 2;
         top = (height - panelHeight) / 2;
@@ -78,7 +82,22 @@ public class StandScreen extends Screen {
             button.visible = !stand.requests().get(i).completed();
             buttons.add(addRenderableWidget(button));
         }
+        patternButtons.clear();
+        if (stand.inhabited()) {
+            FursuitPart[] parts = FursuitPart.values();
+            int x = left + WIDTH - MARGIN - parts.length * (PatternButton.SIZE + PATTERN_GAP) + PATTERN_GAP;
+            for (FursuitPart part : parts) {
+                PatternButton button = new PatternButton(x, top + patternsY(), part, level.compareTo(part.level()) >= 0,
+                        pressed -> PacketDistributor.sendToServer(new TakePatternPayload(stand.stand(), part)));
+                patternButtons.add(addRenderableWidget(button));
+                x += PatternButton.SIZE + PATTERN_GAP;
+            }
+        }
         updateButtons();
+    }
+
+    private int patternsY() {
+        return requestsY() + stand.requests().size() * ROW_HEIGHT + 4;
     }
 
     /** Where the first request starts. It depends on how many lines the description takes. */
@@ -96,6 +115,7 @@ public class StandScreen extends Screen {
             StandPayload.Request request = stand.requests().get(i);
             buttons.get(i).active = countItems(request) >= request.count();
         }
+        patternButtons.forEach(button -> button.update(minecraft.player));
     }
 
     private int countItems(StandPayload.Request request) {
@@ -128,7 +148,7 @@ public class StandScreen extends Screen {
         for (int i = 0; i < stand.requests().size(); i++) {
             renderRequest(graphics, stand.requests().get(i), requestsY + i * ROW_HEIGHT, mouseX, mouseY);
         }
-        drawCentered(graphics, Component.translatable("gui.furry_world.stand.tomorrow"), top + panelHeight - 14, COLOR_TEXT_LIGHT);
+        graphics.drawString(font, Component.translatable("gui.furry_world.stand.patterns"), left + MARGIN, top + patternsY() + 7, COLOR_TEXT, false);
     }
 
     private void renderReputation(GuiGraphics graphics) {

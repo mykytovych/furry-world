@@ -4,6 +4,7 @@ import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
 import io.github.mykytovych.furryworld.entity.ai.RaidSettlementGoal;
+import io.github.mykytovych.furryworld.item.FursuitItem;
 import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.Util;
@@ -101,7 +102,7 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, null));
+        targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, player -> !FursuitItem.isWearingFullSuit(player)));
         targetSelector.addGoal(3, new DetectionTargetGoal<>(this, BearEntity.class, null));
         targetSelector.addGoal(4, new DetectionTargetGoal<>(this, ResidentEntity.class, null));
     }

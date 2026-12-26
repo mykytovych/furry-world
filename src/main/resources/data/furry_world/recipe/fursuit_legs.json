@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WWW",
+    "OPO",
+    "W W"
+  ],
+  "key": {
+    "O": {
+      "item": "furry_world:owonite"
+    },
+    "P": {
+      "item": "furry_world:fursuit_legs_pattern"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "furry_world:fursuit_legs",
+    "count": 1
+  }
+}
