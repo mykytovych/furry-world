@@ -28,7 +28,7 @@ public final class ServerConfig {
     }
 
     public static final ModConfigSpec.DoubleValue PAW_PICKAXE_SPEED_MULTIPLIER = BUILDER
-            .comment("Mining speed multiplier of the paw pickaxes, owonite and uwunite, compared to other tools of the same mineral.")
+            .comment("Mining speed multiplier of all paw pickaxes compared to other tools of the same mineral.")
             .defineInRange("paw_pickaxe_speed_multiplier", 1.15, 1.0, 10.0);
 
     static {
@@ -56,6 +56,56 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue UWUNITE_HEALING_INTERVAL = BUILDER
             .comment("A player with a uwunite tool in the main hand restores 1 health (half a heart) every this many seconds. 0 turns healing off.")
             .defineInRange("healing_interval", 5, 0, 3600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("ToTonite ore generation, only next to water. Changes only affect newly generated chunks.").push("totonite_ore");
+    }
+
+    public static final ModConfigSpec.IntValue TOTONITE_ATTEMPTS_PER_CHUNK = BUILDER
+            .comment("How many random places the game checks in each chunk. A vein appears only in those next to water. 0 turns the ore off.")
+            .defineInRange("attempts_per_chunk", 60, 0, 1024);
+
+    public static final ModConfigSpec.IntValue TOTONITE_WATER_DISTANCE = BUILDER
+            .comment("How close, in blocks, the water has to be to the middle of a vein.")
+            .defineInRange("water_distance", 5, 1, 16);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("ToTonite tools get sadder as they wear out, and start crying when they are about to break.").push("totonite_tools");
+    }
+
+    public static final ModConfigSpec.DoubleValue SAD_TOOL_SPEED_BONUS = BUILDER
+            .comment("How much faster a tool digs right before it starts crying. It grows from 0 as the tool wears out. 0.5 means +50%.")
+            .defineInRange("sad_speed_bonus", 0.5, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue SAD_TOOL_CRYING_WEAR = BUILDER
+            .comment("A tool cries when it has lost this part of its durability. 1 turns crying off.")
+            .defineInRange("crying_wear", 0.75, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SAD_TOOL_CRYING_LAND_SPEED = BUILDER
+            .comment("Mining speed multiplier of a crying tool out of water.")
+            .defineInRange("crying_land_speed", 0.5, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue SAD_TOOL_CRYING_WATER_SPEED = BUILDER
+            .comment("Mining speed multiplier of a crying tool when its owner is underwater. The usual slowdown underwater does not apply either.")
+            .defineInRange("crying_water_speed", 2.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue SAD_TOOL_REPAIR_INTERVAL = BUILDER
+            .comment("A tool in the main hand restores 1 durability in water or rain every this many seconds. 0 turns it off.")
+            .defineInRange("repair_interval", 5, 0, 3600);
+
+    public static final ModConfigSpec.IntValue SADNESS_DURATION = BUILDER
+            .comment("How many seconds an enemy stays sad after a hit. 0 turns it off.")
+            .defineInRange("sadness_duration", 4, 0, 3600);
+
+    public static final ModConfigSpec.DoubleValue SADNESS_SLOWNESS = BUILDER
+            .comment("How much slower a sad mob or player moves. 0.2 means -20%.")
+            .defineInRange("sadness_slowness", 0.2, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SADNESS_WEAKNESS = BUILDER
+            .comment("How much weaker a sad mob or player hits. 0.25 means -25%.")
+            .defineInRange("sadness_weakness", 0.25, 0.0, 1.0);
 
     static {
         BUILDER.pop();

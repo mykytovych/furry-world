@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_totonite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:totonite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "furry_world:totonite_sword",
+      "furry_world:totonite_pickaxe",
+      "furry_world:totonite_axe",
+      "furry_world:totonite_shovel",
+      "furry_world:totonite_hoe"
+    ]
+  }
+}

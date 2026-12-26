@@ -1,0 +1,11 @@
+{
+  "feature": "furry_world:totonite_ore",
+  "placement": [
+    {
+      "type": "furry_world:near_water_ore"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

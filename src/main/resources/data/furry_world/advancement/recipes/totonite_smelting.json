@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:totonite_ore",
+              "furry_world:deepslate_totonite_ore"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "furry_world:totonite_from_smelting_totonite_ore",
+      "furry_world:totonite_from_blasting_totonite_ore",
+      "furry_world:totonite_from_smelting_deepslate_totonite_ore",
+      "furry_world:totonite_from_blasting_deepslate_totonite_ore"
+    ]
+  }
+}

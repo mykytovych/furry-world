@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XX",
+    "X#",
+    " #"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "furry_world:totonite"
+    }
+  },
+  "result": {
+    "id": "furry_world:totonite_axe",
+    "count": 1
+  }
+}
