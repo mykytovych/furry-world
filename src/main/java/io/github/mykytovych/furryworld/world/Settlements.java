@@ -1,9 +1,12 @@
 package io.github.mykytovych.furryworld.world;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.ResidentEntity;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
 import io.github.mykytovych.furryworld.world.SettlementData.PlayerRecord;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -11,7 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /** Finds settlements by their stands and keeps the reputation of players in them. */
 public final class Settlements {
@@ -24,20 +29,75 @@ public final class Settlements {
                 PoiManager.Occupancy.ANY);
     }
 
+    public static void addResident(ServerLevel level, BlockPos stand, UUID resident) {
+        SettlementData data = SettlementData.get(level);
+        if (data.residents.computeIfAbsent(stand.immutable(), pos -> new HashSet<>()).add(resident)) {
+            data.setDirty();
+        }
+    }
+
+    /** Called when a resident dies or disappears for good. */
+    public static void removeResident(ServerLevel level, BlockPos stand, UUID resident) {
+        SettlementData data = SettlementData.get(level);
+        Set<UUID> residents = data.residents.get(stand);
+        if (residents != null && residents.remove(resident)) {
+            data.setDirty();
+        }
+    }
+
+    /** Whether somebody still lives there. In an empty settlement nobody can change his mind about a player. */
+    public static boolean isInhabited(ServerLevel level, BlockPos stand) {
+        SettlementData data = SettlementData.get(level);
+        Set<UUID> residents = data.residents.get(stand);
+        if (residents != null) {
+            return !residents.isEmpty();
+        }
+        // Nobody has signed up here yet: the residents are not loaded, just appeared or were gone before the mod kept this list.
+        int radius = ServerConfig.SETTLEMENT_RADIUS.get();
+        boolean loaded = ChunkPos.rangeClosed(new ChunkPos(stand), (radius >> 4) + 1).allMatch(chunk -> level.areEntitiesLoaded(chunk.toLong()));
+        if (!loaded || !level.getEntitiesOfClass(ResidentEntity.class, new AABB(stand).inflate(radius),
+                resident -> resident.getHome() == null || resident.getHome().equals(stand)).isEmpty()) {
+            return true;
+        }
+        data.residents.put(stand.immutable(), new HashSet<>());
+        data.setDirty();
+        return false;
+    }
+
     public static int getReputation(ServerLevel level, BlockPos stand, UUID player) {
         return getRecordOfToday(level, stand, player).reputation;
     }
 
-    /** Changes the reputation and tells the player about it above the hotbar. */
     public static void changeReputation(ServerPlayer player, BlockPos stand, int change) {
+        changeReputation(player.serverLevel(), player.getUUID(), stand, change);
+    }
+
+    /** Changes the reputation, unless nobody is left in the settlement to notice. */
+    static void changeReputation(ServerLevel level, UUID playerId, BlockPos stand, int change) {
+        if (change != 0 && isInhabited(level, stand)) {
+            applyChange(level, playerId, stand, change);
+        }
+    }
+
+    /** Sets the reputation even in an empty settlement. */
+    public static void setReputation(ServerPlayer player, BlockPos stand, int points) {
+        applyChange(player.serverLevel(), player.getUUID(), stand, points - getReputation(player.serverLevel(), stand, player.getUUID()));
+    }
+
+    /** Tells the player about the change above the hotbar, if they are online. */
+    private static void applyChange(ServerLevel level, UUID playerId, BlockPos stand, int change) {
         if (change == 0) {
             return;
         }
-        PlayerRecord playerRecord = getRecordOfToday(player.serverLevel(), stand, player.getUUID());
+        PlayerRecord playerRecord = getRecordOfToday(level, stand, playerId);
         ReputationLevel oldLevel = ReputationLevel.of(playerRecord.reputation);
         playerRecord.reputation += change;
-        SettlementData.get(player.serverLevel()).setDirty();
+        SettlementData.get(level).setDirty();
 
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
+        if (player == null) {
+            return;
+        }
         ReputationLevel newLevel = ReputationLevel.of(playerRecord.reputation);
         String key = newLevel == oldLevel ? "message.furry_world.reputation" : "message.furry_world.reputation.new_level";
         player.displayClientMessage(Component.translatable(key, String.format("%+d", change), playerRecord.reputation,
@@ -65,7 +125,7 @@ public final class Settlements {
         PlayerRecord playerRecord = data.getRecord(stand, player);
         long today = today(level);
         if (playerRecord.day != today) {
-            if (playerRecord.reputation < 0 && today > playerRecord.day) {
+            if (playerRecord.reputation < 0 && today > playerRecord.day && isInhabited(level, stand)) {
                 long recovered = playerRecord.reputation + (today - playerRecord.day) * ServerConfig.REPUTATION_DAILY_RECOVERY.get();
                 playerRecord.reputation = (int) Math.min(0, recovered);
             }

@@ -52,6 +52,8 @@ public final class ReputationEvents {
         // The last blow is handled by onDeath.
         if (event.getEntity() instanceof ResidentEntity<?> resident && resident.isAlive() && event.getNewDamage() > 0) {
             changeForResident(resident, event.getSource().getEntity(), -ServerConfig.REPUTATION_RESIDENT_HIT.get());
+        } else if (event.getEntity() instanceof WolfEntity wolf && wolf.getRaidTarget() != null && isJudged(event.getSource().getEntity())) {
+            SettlementRaids.addDefender((ServerPlayer) event.getSource().getEntity(), wolf.getRaidTarget());
         }
     }
 

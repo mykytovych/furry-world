@@ -20,13 +20,14 @@ import net.minecraft.world.item.Item;
  * @param open whether to open the screen or only to update it if it is still open
  * @param day  the game day of the requests
  */
-public record StandPayload(BlockPos stand, boolean open, long day, int reputation, List<Request> requests) implements CustomPacketPayload {
+public record StandPayload(BlockPos stand, boolean open, long day, int reputation, boolean inhabited, List<Request> requests) implements CustomPacketPayload {
     public static final Type<StandPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "stand"));
     public static final StreamCodec<RegistryFriendlyByteBuf, StandPayload> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, StandPayload::stand,
             ByteBufCodecs.BOOL, StandPayload::open,
             ByteBufCodecs.VAR_LONG, StandPayload::day,
             ByteBufCodecs.VAR_INT, StandPayload::reputation,
+            ByteBufCodecs.BOOL, StandPayload::inhabited,
             Request.STREAM_CODEC.apply(ByteBufCodecs.list()), StandPayload::requests,
             StandPayload::new);
 

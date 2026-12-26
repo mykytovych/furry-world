@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.mykytovych.furryworld.FurryWorld;
+import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -15,12 +16,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** {@code /furry_world reputation <points>} sets the reputation of an operator in the nearest settlement. */
+/**
+ * Commands for operators. {@code /furry_world reputation <points>} sets their reputation in the nearest settlement,
+ * {@code /furry_world raid} sends barbarians there.
+ */
 @EventBusSubscriber(modid = FurryWorld.MOD_ID)
 public final class FurryWorldCommand {
     private static final int SEARCH_RADIUS = 128;
     private static final SimpleCommandExceptionType NO_SETTLEMENT =
-            new SimpleCommandExceptionType(Component.translatable("commands.furry_world.reputation.no_settlement"));
+            new SimpleCommandExceptionType(Component.translatable("commands.furry_world.no_settlement"));
+    private static final SimpleCommandExceptionType RAID_FAILED =
+            new SimpleCommandExceptionType(Component.translatable("commands.furry_world.raid.failed"));
 
     private FurryWorldCommand() {
     }
@@ -31,16 +37,29 @@ public final class FurryWorldCommand {
                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("reputation")
                         .then(Commands.argument("points", IntegerArgumentType.integer(-1000, 1000))
-                                .executes(FurryWorldCommand::setReputation))));
+                                .executes(FurryWorldCommand::setReputation)))
+                .then(Commands.literal("raid").executes(FurryWorldCommand::startRaid)));
     }
 
     private static int setReputation(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         int points = IntegerArgumentType.getInteger(context, "points");
-        BlockPos stand = Settlements.findNearest(player.serverLevel(), player.blockPosition(), SEARCH_RADIUS)
-                .orElseThrow(NO_SETTLEMENT::create);
-        Settlements.changeReputation(player, stand, points - Settlements.getReputation(player.serverLevel(), stand, player.getUUID()));
+        BlockPos stand = findSettlement(player);
+        Settlements.setReputation(player, stand, points);
         context.getSource().sendSuccess(() -> Component.translatable("commands.furry_world.reputation.set", points), true);
         return points;
+    }
+
+    private static int startRaid(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        if (!SettlementRaids.start(player.serverLevel(), findSettlement(player))) {
+            throw RAID_FAILED.create();
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.furry_world.raid.started"), true);
+        return 1;
+    }
+
+    private static BlockPos findSettlement(ServerPlayer player) throws CommandSyntaxException {
+        return Settlements.findNearest(player.serverLevel(), player.blockPosition(), SEARCH_RADIUS).orElseThrow(NO_SETTLEMENT::create);
     }
 }

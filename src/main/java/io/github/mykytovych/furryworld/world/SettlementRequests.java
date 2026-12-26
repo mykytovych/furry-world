@@ -55,11 +55,14 @@ public final class SettlementRequests {
     private static void sendStand(ServerPlayer player, BlockPos stand, boolean open) {
         ServerLevel level = player.serverLevel();
         PacketDistributor.sendToPlayer(player, new StandPayload(stand, open, Settlements.today(level),
-                Settlements.getReputation(level, stand, player.getUUID()), findRequests(level, stand, player.getUUID())));
+                Settlements.getReputation(level, stand, player.getUUID()), Settlements.isInhabited(level, stand), findRequests(level, stand, player.getUUID())));
     }
 
     /** The requests follow from the settlement, the player and the day, so only the completed ones have to be saved. */
     private static List<StandPayload.Request> findRequests(ServerLevel level, BlockPos stand, UUID player) {
+        if (!Settlements.isInhabited(level, stand)) {
+            return List.of();
+        }
         PlayerRecord playerRecord = Settlements.getRecordOfToday(level, stand, player);
         List<Holder.Reference<SettlementRequest>> candidates = new ArrayList<>(
                 level.registryAccess().registryOrThrow(SettlementRequest.REGISTRY_KEY).holders().toList());

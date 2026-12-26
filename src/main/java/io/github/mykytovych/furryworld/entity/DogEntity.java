@@ -1,6 +1,7 @@
 package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
 import io.github.mykytovych.furryworld.entity.ai.TendLivestockGoal;
 import io.github.mykytovych.furryworld.registry.ModTags;
@@ -49,10 +50,11 @@ public class DogEntity extends ResidentEntity<DogVariant> {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(1, new HideInBuildingGoal(this));
+        goalSelector.addGoal(1, new FleeFromBarbarianGoal(this));
         goalSelector.addGoal(2, new PanicGoal(this, 1.5));
-        goalSelector.addGoal(3, new TendLivestockGoal(this, 0.9));
-        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(3, new HideInBuildingGoal(this));
+        goalSelector.addGoal(4, new TendLivestockGoal(this, 0.9));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
     }
 
     @Override

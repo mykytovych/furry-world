@@ -1,15 +1,20 @@
 package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
+import io.github.mykytovych.furryworld.entity.ai.RaidSettlementGoal;
+import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -28,6 +33,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -47,6 +53,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 /** A barbarian. He roams the surface at night in small packs and attacks players and residents on sight. */
 public class WolfEntity extends Monster implements GeoEntity, VariantHolder<WolfVariant> {
     private static final String VARIANT_KEY = "Variant";
+    private static final String RAID_TARGET_KEY = "RaidTarget";
+    private static final int RAID_CHECK_INTERVAL = 40;
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String SWING_ANIMATION = "swing";
     private static final int ANIMATION_BLEND_TICKS = 5;
@@ -54,6 +62,10 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
             SynchedEntityData.defineId(WolfEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+
+    /** The stand of the settlement he raids, or null if he is on his own. */
+    @Nullable
+    private BlockPos raidTarget;
 
     public WolfEntity(EntityType<? extends WolfEntity> type, Level level) {
         super(type, level);
@@ -76,15 +88,22 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     }
 
     @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new BushAvoidingNavigation(this, level);
+    }
+
+    @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, false));
-        goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.7));
-        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(2, new RaidSettlementGoal(this));
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, null));
-        targetSelector.addGoal(3, new DetectionTargetGoal<>(this, ResidentEntity.class, null));
+        targetSelector.addGoal(3, new DetectionTargetGoal<>(this, BearEntity.class, null));
+        targetSelector.addGoal(4, new DetectionTargetGoal<>(this, ResidentEntity.class, null));
     }
 
     @Override
@@ -92,6 +111,42 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         super.onAddedToLevel();
         if (!level().isClientSide()) {
             getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(ServerConfig.WOLF_DETECTION_RADIUS.get());
+        }
+    }
+
+    @Nullable
+    public BlockPos getRaidTarget() {
+        return raidTarget;
+    }
+
+    public void setRaidTarget(@Nullable BlockPos raidTarget) {
+        this.raidTarget = raidTarget;
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (raidTarget != null && tickCount % RAID_CHECK_INTERVAL == 0 && !SettlementRaids.isActive((ServerLevel) level(), raidTarget)) {
+            raidTarget = null;
+        }
+    }
+
+    /** A raider does not disappear when players are far away. */
+    @Override
+    public boolean requiresCustomPersistence() {
+        return raidTarget != null || super.requiresCustomPersistence();
+    }
+
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
+        return raidTarget == null && super.canUsePortal(allowPassengers);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        if (raidTarget != null && reason.shouldDestroy() && level() instanceof ServerLevel serverLevel) {
+            SettlementRaids.removeWolf(serverLevel, raidTarget, getUUID());
         }
     }
 
@@ -129,11 +184,15 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString(VARIANT_KEY, getVariant().getSerializedName());
+        if (raidTarget != null) {
+            tag.put(RAID_TARGET_KEY, NbtUtils.writeBlockPos(raidTarget));
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        raidTarget = NbtUtils.readBlockPos(tag, RAID_TARGET_KEY).orElse(null);
         if (tag.contains(VARIANT_KEY)) {
             WolfVariant.CODEC.parse(NbtOps.INSTANCE, tag.get(VARIANT_KEY)).result().ifPresent(this::setVariant);
         }

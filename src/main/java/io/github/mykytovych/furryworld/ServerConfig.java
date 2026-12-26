@@ -72,6 +72,10 @@ public final class ServerConfig {
             .comment("Foxes and dogs hide in houses when a wolf is closer than this many blocks.")
             .defineInRange("danger_radius", 20, 0, 64);
 
+    public static final ModConfigSpec.IntValue RESIDENT_FLEE_RADIUS = BUILDER
+            .comment("Foxes and dogs run away from a wolf they can see closer than this many blocks, even out of a house. 0 turns this off.")
+            .defineInRange("flee_radius", 8, 0, 64);
+
     static {
         BUILDER.pop();
         BUILDER.comment("Herder dogs.").push("herders");
@@ -127,6 +131,44 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Barbarian raids on settlements. The game rules doMobSpawning and disableRaids turn them off too.").push("raids");
+    }
+
+    public static final ModConfigSpec.DoubleValue RAID_NIGHT_CHANCE = BUILDER
+            .comment("Chance that a settlement is raided in a night a player spends there. 0 turns raids off.")
+            .defineInRange("night_chance", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue RAID_PLAYER_RADIUS = BUILDER
+            .comment("A raid starts only when a player is closer than this many blocks to the stand.")
+            .defineInRange("player_radius", 48, 1, 128);
+
+    public static final ModConfigSpec.IntValue RAID_SPAWN_DISTANCE = BUILDER
+            .comment("How far from the stand, in blocks, the pack appears.")
+            .defineInRange("spawn_distance", 48, 16, 96);
+
+    public static final ModConfigSpec.IntValue RAID_MIN_WOLVES = BUILDER
+            .comment("Smallest number of wolves in a raid.")
+            .defineInRange("min_wolves", 4, 1, 32);
+
+    public static final ModConfigSpec.IntValue RAID_MAX_WOLVES = BUILDER
+            .comment("Biggest number of wolves in a raid.")
+            .defineInRange("max_wolves", 6, 1, 32);
+
+    public static final ModConfigSpec.IntValue RAID_MAX_DURATION = BUILDER
+            .comment("After this many seconds the wolves give up. Nobody gets points for such a raid.")
+            .defineInRange("max_duration", 600, 60, 3600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Foxes that travel with players.").push("companions");
+    }
+
+    public static final ModConfigSpec.IntValue COMPANION_LOOT_RADIUS = BUILDER
+            .comment("A companion picks up items closer than this many blocks to his player. 0 turns this off.")
+            .defineInRange("loot_radius", 10, 0, 32);
+
+    static {
+        BUILDER.pop();
         BUILDER.comment("Reputation of players in settlements.").push("reputation");
     }
 
@@ -141,6 +183,10 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue REPUTATION_WOLF_KILL_RADIUS = BUILDER
             .comment("How far from the stand, in blocks, killed wolves count. They do not spawn closer than wolves.settlement_distance.")
             .defineInRange("wolf_kill_radius", 96, 0, 256);
+
+    public static final ModConfigSpec.IntValue REPUTATION_RAID_REPELLED = BUILDER
+            .comment("Points for a repelled raid. Every player who hurt at least one of the wolves gets them.")
+            .defineInRange("raid_repelled", 20, 0, 1000);
 
     public static final ModConfigSpec.IntValue REPUTATION_RESIDENT_HIT = BUILDER
             .comment("Points lost for hitting a resident.")

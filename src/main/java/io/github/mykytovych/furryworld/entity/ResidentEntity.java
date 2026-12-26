@@ -1,7 +1,9 @@
 package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
 import io.github.mykytovych.furryworld.world.Settlements;
+import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -23,9 +25,13 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.Path;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -42,6 +48,9 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     private static final int ANIMATION_BLEND_TICKS = 5;
     private static final int HOME_SEARCH_INTERVAL = 200;
     private static final int TICKS_PER_SECOND = 20;
+    /** Usually the game plans only 16 blocks ahead and gives up quickly, so mobs end up behind the wall of a house. */
+    private static final int LONG_PATH_LENGTH = 48;
+    private static final float LONG_PATH_SEARCH_MULTIPLIER = 8.0F;
     private static final EntityDataAccessor<Integer> VARIANT =
             SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.INT);
 
@@ -54,6 +63,11 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     protected ResidentEntity(EntityType<? extends ResidentEntity<V>> type, Level level) {
         super(type, level);
         ((GroundPathNavigation) getNavigation()).setCanOpenDoors(true);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new BushAvoidingNavigation(this, level);
     }
 
     @Override
@@ -70,7 +84,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
         super.customServerAiStep();
         if (home == null && tickCount % HOME_SEARCH_INTERVAL == 1) {
             Settlements.findNearest((ServerLevel) level(), blockPosition(), ServerConfig.SETTLEMENT_RADIUS.get())
-                    .ifPresent(this::setHome);
+                    .ifPresent(this::settleAt);
         }
         int healingInterval = ServerConfig.RESIDENT_HEALING_INTERVAL.get() * TICKS_PER_SECOND;
         if (healingInterval > 0 && tickCount % healingInterval == 0 && !isInCombat()) {
@@ -91,6 +105,57 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     private void setHome(BlockPos home) {
         this.home = home;
         restrictTo(home, ServerConfig.SETTLEMENT_RADIUS.get());
+    }
+
+    private void settleAt(BlockPos stand) {
+        setHome(stand);
+        Settlements.addResident((ServerLevel) level(), stand, getUUID());
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (home != null && level() instanceof ServerLevel serverLevel) {
+            Settlements.addResident(serverLevel, home, getUUID());
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        if (home != null && reason.shouldDestroy() && level() instanceof ServerLevel serverLevel) {
+            Settlements.removeResident(serverLevel, home, getUUID());
+        }
+    }
+
+    /** All beds under a roof in his settlement. */
+    public List<BlockPos> findShelters() {
+        if (home == null) {
+            return List.of();
+        }
+        ServerLevel level = (ServerLevel) level();
+        return level.getPoiManager().findAll(type -> type.is(PoiTypes.HOME), pos -> !level.canSeeSky(pos.above()), home,
+                ServerConfig.SETTLEMENT_RADIUS.get(), PoiManager.Occupancy.ANY).toList();
+    }
+
+    /** Plans a way next to the position, even if it leads across the whole settlement and around a house. */
+    @Nullable
+    public Path findLongPath(BlockPos pos) {
+        getNavigation().setMaxVisitedNodesMultiplier(LONG_PATH_SEARCH_MULTIPLIER);
+        Path path = getNavigation().createPath(pos, 1, LONG_PATH_LENGTH);
+        getNavigation().resetMaxVisitedNodesMultiplier();
+        return path;
+    }
+
+    /** A resident who left his settlement for a while does not hide in its houses. */
+    public boolean isAwayFromHome() {
+        return false;
+    }
+
+    /** His home is in this dimension, so he never leaves it. */
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
+        return false;
     }
 
     /** All fur colors of this resident. */

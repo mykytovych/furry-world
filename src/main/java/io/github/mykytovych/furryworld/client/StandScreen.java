@@ -61,8 +61,10 @@ public class StandScreen extends Screen {
     @Override
     protected void init() {
         ReputationLevel level = ReputationLevel.of(stand.reputation());
-        description = font.split(level.description(), WIDTH - 2 * MARGIN);
-        panelHeight = requestsY() + stand.requests().size() * ROW_HEIGHT + FOOTER_HEIGHT;
+        Component text = stand.inhabited() ? level.description() : Component.translatable("gui.furry_world.stand.abandoned");
+        description = font.split(text, WIDTH - 2 * MARGIN);
+        panelHeight = stand.inhabited() ? requestsY() + stand.requests().size() * ROW_HEIGHT + FOOTER_HEIGHT
+                : DESCRIPTION_Y + description.size() * LINE_HEIGHT + MARGIN;
         left = (width - WIDTH) / 2;
         top = (height - panelHeight) / 2;
 
@@ -118,6 +120,9 @@ public class StandScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         drawCentered(graphics, title, top + 10, COLOR_TEXT);
         renderReputation(graphics);
+        if (!stand.inhabited()) {
+            return;
+        }
         int requestsY = top + requestsY();
         graphics.drawString(font, Component.translatable("gui.furry_world.stand.requests"), left + MARGIN, requestsY - 12, COLOR_TEXT, false);
         for (int i = 0; i < stand.requests().size(); i++) {
