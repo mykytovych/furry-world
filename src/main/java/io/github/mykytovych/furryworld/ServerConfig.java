@@ -10,15 +10,15 @@ public final class ServerConfig {
         BUILDER.comment("Owonite ore generation. Changes only affect newly generated chunks.").push("owonite_ore");
     }
 
-    public static final ModConfigSpec.IntValue ORE_VEINS_PER_CHUNK = BUILDER
+    public static final ModConfigSpec.IntValue OWONITE_VEINS_PER_CHUNK = BUILDER
             .comment("How many veins the game tries to place in each chunk. 0 turns the ore off.")
             .defineInRange("veins_per_chunk", 20, 0, 128);
 
-    public static final ModConfigSpec.IntValue ORE_MIN_Y = BUILDER
+    public static final ModConfigSpec.IntValue OWONITE_MIN_Y = BUILDER
             .comment("Lowest height of the ore.")
             .defineInRange("min_y", -64, -2032, 2031);
 
-    public static final ModConfigSpec.IntValue ORE_MAX_Y = BUILDER
+    public static final ModConfigSpec.IntValue OWONITE_MAX_Y = BUILDER
             .comment("Highest height of the ore. It is most common halfway between min_y and max_y.")
             .defineInRange("max_y", 16, -2032, 2031);
 
@@ -28,8 +28,34 @@ public final class ServerConfig {
     }
 
     public static final ModConfigSpec.DoubleValue PAW_PICKAXE_SPEED_MULTIPLIER = BUILDER
-            .comment("Mining speed multiplier of the paw pickaxe compared to the other owonite tools.")
+            .comment("Mining speed multiplier of the paw pickaxes, owonite and uwunite, compared to other tools of the same mineral.")
             .defineInRange("paw_pickaxe_speed_multiplier", 1.15, 1.0, 10.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("UwUnite ore generation. Changes only affect newly generated chunks.").push("uwunite_ore");
+    }
+
+    public static final ModConfigSpec.IntValue UWUNITE_VEINS_PER_CHUNK = BUILDER
+            .comment("How many veins the game tries to place in each chunk. 0 turns the ore off.")
+            .defineInRange("veins_per_chunk", 1, 0, 128);
+
+    public static final ModConfigSpec.IntValue UWUNITE_MIN_Y = BUILDER
+            .comment("Lowest height of the ore.")
+            .defineInRange("min_y", -64, -2032, 2031);
+
+    public static final ModConfigSpec.IntValue UWUNITE_MAX_Y = BUILDER
+            .comment("Highest height of the ore. It is most common halfway between min_y and max_y.")
+            .defineInRange("max_y", -24, -2032, 2031);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("uwunite_tools");
+    }
+
+    public static final ModConfigSpec.IntValue UWUNITE_HEALING_INTERVAL = BUILDER
+            .comment("A player with a uwunite tool in the main hand restores 1 health (half a heart) every this many seconds. 0 turns healing off.")
+            .defineInRange("healing_interval", 5, 0, 3600);
 
     static {
         BUILDER.pop();

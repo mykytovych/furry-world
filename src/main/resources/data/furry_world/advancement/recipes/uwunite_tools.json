@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_uwunite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:uwunite"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "furry_world:uwunite_sword",
+      "furry_world:uwunite_pickaxe",
+      "furry_world:uwunite_axe",
+      "furry_world:uwunite_shovel",
+      "furry_world:uwunite_hoe"
+    ]
+  }
+}

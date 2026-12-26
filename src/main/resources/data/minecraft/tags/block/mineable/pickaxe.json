@@ -1,6 +1,8 @@
 {
   "values": [
     "furry_world:owonite_ore",
-    "furry_world:deepslate_owonite_ore"
+    "furry_world:deepslate_owonite_ore",
+    "furry_world:uwunite_ore",
+    "furry_world:deepslate_uwunite_ore"
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "furry_world:uwunite"
+    }
+  },
+  "result": {
+    "id": "furry_world:uwunite_pickaxe",
+    "count": 1
+  }
+}

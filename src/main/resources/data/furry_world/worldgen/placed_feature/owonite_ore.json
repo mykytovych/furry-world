@@ -2,7 +2,8 @@
   "feature": "furry_world:owonite_ore",
   "placement": [
     {
-      "type": "furry_world:owonite_ore"
+      "type": "furry_world:configured_ore",
+      "ore": "owonite"
     },
     {
       "type": "minecraft:biome"

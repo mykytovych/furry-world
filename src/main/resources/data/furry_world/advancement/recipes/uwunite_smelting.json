@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:uwunite_ore",
+              "furry_world:deepslate_uwunite_ore"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "furry_world:uwunite_from_smelting_uwunite_ore",
+      "furry_world:uwunite_from_blasting_uwunite_ore",
+      "furry_world:uwunite_from_smelting_deepslate_uwunite_ore",
+      "furry_world:uwunite_from_blasting_deepslate_uwunite_ore"
+    ]
+  }
+}

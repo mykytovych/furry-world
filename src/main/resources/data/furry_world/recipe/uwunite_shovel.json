@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "X": {
+      "item": "furry_world:uwunite"
+    }
+  },
+  "result": {
+    "id": "furry_world:uwunite_shovel",
+    "count": 1
+  }
+}
