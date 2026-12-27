@@ -2,6 +2,8 @@ package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
+import io.github.mykytovych.furryworld.entity.ai.PlayTagGoal;
+import io.github.mykytovych.furryworld.entity.ai.RaiseCubGoal;
 import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.List;
 import net.minecraft.Util;
@@ -26,8 +28,6 @@ import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -46,6 +46,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     private static final String VARIANT_KEY = "Variant";
     private static final String HOME_KEY = "Home";
     private static final int ANIMATION_BLEND_TICKS = 5;
+    private static final String GROWTH_KEY = "GrowthTicks";
     private static final int HOME_SEARCH_INTERVAL = 200;
     private static final int TICKS_PER_SECOND = 20;
     /** Usually the game plans only 16 blocks ahead and gives up quickly, so mobs end up behind the wall of a house. */
@@ -53,12 +54,17 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     private static final float LONG_PATH_SEARCH_MULTIPLIER = 8.0F;
     private static final EntityDataAccessor<Integer> VARIANT =
             SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CUB =
+            SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
     /** The stand of his settlement, or null while he does not belong to any. */
     @Nullable
     private BlockPos home;
+    /** How long he stays a cub. Only the server knows. */
+    private int growthTicks;
+    private boolean hasVariant;
 
     protected ResidentEntity(EntityType<? extends ResidentEntity<V>> type, Level level) {
         super(type, level);
@@ -75,6 +81,8 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new OpenDoorGoal(this, true));
         goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.8));
+        goalSelector.addGoal(4, new RaiseCubGoal(this, 0.8));
+        goalSelector.addGoal(4, new PlayTagGoal(this, 1.3));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
@@ -82,9 +90,15 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (home == null && tickCount % HOME_SEARCH_INTERVAL == 1) {
-            Settlements.findNearest((ServerLevel) level(), blockPosition(), ServerConfig.SETTLEMENT_RADIUS.get())
-                    .ifPresent(this::settleAt);
+        if (tickCount % HOME_SEARCH_INTERVAL == 1) {
+            if (home == null) {
+                Settlements.findContaining((ServerLevel) level(), blockPosition()).ifPresent(this::settleAt);
+            } else if (!isAwayFromHome()) {
+                stayAtHome();
+            }
+        }
+        if (isBaby() && --growthTicks <= 0) {
+            setBaby(false);
         }
         int healingInterval = ServerConfig.RESIDENT_HEALING_INTERVAL.get() * TICKS_PER_SECOND;
         if (healingInterval > 0 && tickCount % healingInterval == 0 && !isInCombat()) {
@@ -104,10 +118,16 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
 
     private void setHome(BlockPos home) {
         this.home = home;
+        // The settlement has not been measured yet while the world is loading. He learns its real size soon.
         restrictTo(home, ServerConfig.SETTLEMENT_RADIUS.get());
     }
 
-    private void settleAt(BlockPos stand) {
+    /** Lets him walk everywhere in his settlement, which may have grown, but not farther. */
+    protected void stayAtHome() {
+        restrictTo(home, Settlements.getSize((ServerLevel) level(), home).radius());
+    }
+
+    public void settleAt(BlockPos stand) {
         setHome(stand);
         Settlements.addResident((ServerLevel) level(), stand, getUUID());
     }
@@ -115,6 +135,10 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
+        // A cub from a spawn egg skips finalizeSpawn, so nobody has chosen his color yet.
+        if (!hasVariant && !level().isClientSide()) {
+            setVariant(Util.getRandom(variants(), getRandom()));
+        }
         if (home != null && level() instanceof ServerLevel serverLevel) {
             Settlements.addResident(serverLevel, home, getUUID());
         }
@@ -133,9 +157,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
         if (home == null) {
             return List.of();
         }
-        ServerLevel level = (ServerLevel) level();
-        return level.getPoiManager().findAll(type -> type.is(PoiTypes.HOME), pos -> !level.canSeeSky(pos.above()), home,
-                ServerConfig.SETTLEMENT_RADIUS.get(), PoiManager.Occupancy.ANY).toList();
+        return Settlements.getSize((ServerLevel) level(), home).beds();
     }
 
     /** Plans a way next to the position, even if it leads across the whole settlement and around a house. */
@@ -152,6 +174,30 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
         return false;
     }
 
+    /** Whether he runs from barbarians instead of fighting them. */
+    public boolean isTimid() {
+        return true;
+    }
+
+    @Override
+    public boolean isBaby() {
+        return entityData.get(CUB);
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        entityData.set(CUB, baby);
+        growthTicks = baby ? ServerConfig.CUB_GROWTH_TIME.get() * TICKS_PER_SECOND : 0;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CUB.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
     /** His home is in this dimension, so he never leaves it. */
     @Override
     public boolean canUsePortal(boolean allowPassengers) {
@@ -165,6 +211,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(VARIANT, 0);
+        builder.define(CUB, false);
     }
 
     @Override
@@ -175,6 +222,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     @Override
     public void setVariant(V variant) {
         entityData.set(VARIANT, variant.ordinal());
+        hasVariant = true;
     }
 
     @Nullable
@@ -189,6 +237,9 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString(VARIANT_KEY, getVariant().getSerializedName());
+        if (isBaby()) {
+            tag.putInt(GROWTH_KEY, growthTicks);
+        }
         if (home != null) {
             tag.put(HOME_KEY, NbtUtils.writeBlockPos(home));
         }
@@ -198,6 +249,10 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         NbtUtils.readBlockPos(tag, HOME_KEY).ifPresent(this::setHome);
+        if (tag.contains(GROWTH_KEY)) {
+            setBaby(true);
+            growthTicks = tag.getInt(GROWTH_KEY);
+        }
         String name = tag.getString(VARIANT_KEY);
         for (V variant : variants()) {
             if (variant.getSerializedName().equals(name)) {

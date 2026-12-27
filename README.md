@@ -6,7 +6,8 @@ The mod is in early development.
 
 ## What is in the mod now
 
-- **Settlements**: small villages with a square, houses, animal pens, a guard tower, a storage barn with a chest and a stand in the middle. They appear on fairly flat ground in plains, forests, meadows, taigas, savannas and snowy plains. Foxes, dogs and bears live there and stay close to home. To find one, use `/locate structure furry_world:settlement`. Foxes and dogs hide in houses at night and when a barbarian wolf is near.
+- **Settlements**: small, medium and large villages with a square and a stand in the middle, a storage with a chest, guards, animal pens and different houses. Bigger ones also have workshops, gardens, a playground, a pond or a market. They appear on fairly flat ground in plains, forests, birch forests, meadows, taigas, savannas and snowy plains, and are built of local materials. Foxes, dogs and bears live there and stay close to home. To find one, use `/locate structure furry_world:settlement`. Foxes and dogs hide in houses at night and when a barbarian wolf is near.
+- **Growing settlements**: while a settlement has a free bed under a roof, two adults raise a cub there about every 5 minutes. The cub may be a fox, a dog or a bear, plays tag with others and grows up in one game day. To make room for more residents, build any house with a bed nearby: it becomes a part of the settlement, and the border moves outwards with it. The stand shows how many residents and beds there are.
 - **Reputation**: every settlement remembers each player separately. Use the stand to see your reputation and to complete daily requests. Killing wolves nearby helps too. Hitting residents, taking things from the storage chest and breaking buildings makes it worse. Bears attack enemies, and dogs share food only with acquaintances. If nobody is left alive in a settlement, its requests stop and your reputation there no longer changes.
 - **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Foxes and dogs hide during a raid and run away from wolves that get close. The game rules `disableRaids` and `doMobSpawning` turn night raids off.
 - **Companion**: a fox travels with friends of his settlement. Right-click him to take him along. He follows you, picks up items around you and brings them over, but leaves things that players threw away. Right-click him again to make him wait, and sneak and right-click to send him home. You can have one companion at a time. If monsters or an accident would kill him, he drops his bag and flees home. He does not travel to other dimensions.
@@ -26,7 +27,7 @@ The dog and the bear have three fur colors each. Every resident slowly heals whe
 
 ## Settings
 
-Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.
+Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are and how big they get, how often cubs are born, who they are and how fast they grow up, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.
 
 ### Reputation levels
 
@@ -38,7 +39,7 @@ Everything is in `config/furry_world-server.toml`: ore frequency and heights, pa
 | Friend | 60-119 | a fox can become your companion, patterns of the fursuit pants and body |
 | One of Their Own | 120+ | pattern of the fursuit head |
 
-Operators can set their reputation in the nearest settlement with `/furry_world reputation <points>` and start a raid there with `/furry_world raid`. Requests come from data packs: `data/<namespace>/furry_world/settlement_request/`.
+Operators can set their reputation in the nearest settlement with `/furry_world reputation <points>` and start a raid there with `/furry_world raid` and bring a cub into a free bed with `/furry_world cub`. Requests come from data packs: `data/<namespace>/furry_world/settlement_request/`.
 
 ## Requirements
 

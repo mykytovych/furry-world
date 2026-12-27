@@ -103,7 +103,7 @@ public class HideInBuildingGoal extends Goal {
     }
 
     private boolean needsShelter() {
-        return !resident.isAwayFromHome() && (resident.level().isNight() || isInDanger());
+        return resident.isTimid() && !resident.isAwayFromHome() && (resident.level().isNight() || isInDanger());
     }
 
     /** He stays careful for a while after the barbarian is gone. */

@@ -4,5 +4,9 @@
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_thin",
-  "start_pool": "furry_world:settlement/square"
+  "start_pools": {
+    "small": "furry_world:settlement/squares/small",
+    "medium": "furry_world:settlement/squares/medium",
+    "large": "furry_world:settlement/squares/large"
+  }
 }

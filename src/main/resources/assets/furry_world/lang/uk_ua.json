@@ -96,5 +96,13 @@
   "gui.furry_world.stand.patterns": "Викрійки фурсьюту",
   "gui.furry_world.stand.pattern.locked": "Від рівня: %s (%s очок)",
   "gui.furry_world.stand.pattern.owned": "Вона вже у вас із собою",
-  "gui.furry_world.stand.pattern.take": "Натисніть, щоб узяти"
+  "gui.furry_world.stand.pattern.take": "Натисніть, щоб узяти",
+  "gui.furry_world.stand.population.growing": "Жителів: %s, ліжок: %s. Є місце для малюка.",
+  "gui.furry_world.stand.population.full": "Жителів: %s, ліжок: %s. Збудуйте поруч дім із ліжком, щоб поселення росло.",
+  "message.furry_world.cub": "Він ще малий. Нехай підросте",
+  "message.furry_world.cub.born": "У поселенні народився малюк: %s",
+  "message.furry_world.bed.added": "Це ліжко тепер належить поселенню. Ліжок: %s, жителів: %s",
+  "message.furry_world.bed.no_roof": "Над цим ліжком потрібен дах, тоді тут хтось оселиться",
+  "commands.furry_world.cub.born": "У найближчому поселенні народився малюк",
+  "commands.furry_world.cub.failed": "У найближчому поселенні немає вільного ліжка під дахом"
 }

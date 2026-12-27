@@ -5,7 +5,16 @@
       "weight": 1,
       "element": {
         "element_type": "furry_world:settlement",
-        "location": "furry_world:settlement/storage",
+        "location": "furry_world:settlement/barn",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "furry_world:settlement",
+        "location": "furry_world:settlement/granary",
         "projection": "rigid",
         "processors": "minecraft:empty"
       }

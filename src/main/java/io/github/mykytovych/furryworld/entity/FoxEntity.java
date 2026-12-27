@@ -124,7 +124,7 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         }
         if (player instanceof ServerPlayer serverPlayer) {
             getLookControl().setLookAt(player);
-            serverPlayer.displayClientMessage(talkTo(serverPlayer), true);
+            serverPlayer.displayClientMessage(isBaby() ? Component.translatable("message.furry_world.cub") : talkTo(serverPlayer), true);
         }
         return InteractionResult.sidedSuccess(level().isClientSide());
     }
@@ -219,9 +219,8 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         if (home == null) {
             return;
         }
-        int radius = ServerConfig.SETTLEMENT_RADIUS.get();
-        restrictTo(home, radius);
-        if (!home.closerToCenterThan(position(), radius)) {
+        stayAtHome();
+        if (!isWithinRestriction()) {
             ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 15, 0.3, 0.5, 0.3, 0.02);
             if (!teleportAround(home, HOMECOMING_SPREAD, HOMECOMING_ATTEMPTS)) {
                 teleportTo(home.getX() + 0.5, home.getY() + 2.0, home.getZ() + 0.5);

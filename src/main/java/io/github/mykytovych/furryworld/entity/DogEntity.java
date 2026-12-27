@@ -77,7 +77,9 @@ public class DogEntity extends ResidentEntity<DogVariant> {
         getLookControl().setLookAt(player);
         ServerLevel level = player.serverLevel();
         BlockPos stand = getHome();
-        if (stand == null) {
+        if (isBaby()) {
+            player.displayClientMessage(Component.translatable("message.furry_world.cub"), true);
+        } else if (stand == null) {
             player.displayClientMessage(Component.translatable("message.furry_world.herder.no_settlement"), true);
         } else if (ReputationLevel.of(Settlements.getReputation(level, stand, player.getUUID())).compareTo(ReputationLevel.ACQUAINTANCE) < 0) {
             player.displayClientMessage(Component.translatable("message.furry_world.herder.stranger", ReputationLevel.ACQUAINTANCE.minPoints()), true);

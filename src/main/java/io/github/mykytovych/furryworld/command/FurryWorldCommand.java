@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.mykytovych.furryworld.FurryWorld;
+import io.github.mykytovych.furryworld.entity.ai.RaiseCubGoal;
 import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.commands.CommandSourceStack;
@@ -18,7 +19,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Commands for operators. {@code /furry_world reputation <points>} sets their reputation in the nearest settlement,
- * {@code /furry_world raid} sends barbarians there.
+ * {@code /furry_world raid} sends barbarians there
+ * and {@code /furry_world cub} brings a cub into a free bed at once.
  */
 @EventBusSubscriber(modid = FurryWorld.MOD_ID)
 public final class FurryWorldCommand {
@@ -27,6 +29,8 @@ public final class FurryWorldCommand {
             new SimpleCommandExceptionType(Component.translatable("commands.furry_world.no_settlement"));
     private static final SimpleCommandExceptionType RAID_FAILED =
             new SimpleCommandExceptionType(Component.translatable("commands.furry_world.raid.failed"));
+    private static final SimpleCommandExceptionType NO_ROOM =
+            new SimpleCommandExceptionType(Component.translatable("commands.furry_world.cub.failed"));
 
     private FurryWorldCommand() {
     }
@@ -38,7 +42,8 @@ public final class FurryWorldCommand {
                 .then(Commands.literal("reputation")
                         .then(Commands.argument("points", IntegerArgumentType.integer(-1000, 1000))
                                 .executes(FurryWorldCommand::setReputation)))
-                .then(Commands.literal("raid").executes(FurryWorldCommand::startRaid)));
+                .then(Commands.literal("raid").executes(FurryWorldCommand::startRaid))
+                .then(Commands.literal("cub").executes(FurryWorldCommand::bringCub)));
     }
 
     private static int setReputation(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -56,6 +61,16 @@ public final class FurryWorldCommand {
             throw RAID_FAILED.create();
         }
         context.getSource().sendSuccess(() -> Component.translatable("commands.furry_world.raid.started"), true);
+        return 1;
+    }
+
+    private static int bringCub(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        BlockPos stand = findSettlement(player);
+        if (!Settlements.hasRoom(player.serverLevel(), stand) || !RaiseCubGoal.bearCub(player.serverLevel(), player.blockPosition(), stand)) {
+            throw NO_ROOM.create();
+        }
+        context.getSource().sendSuccess(() -> Component.translatable("commands.furry_world.cub.born"), true);
         return 1;
     }
 

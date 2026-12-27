@@ -4,10 +4,12 @@ import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.worldgen.SettlementPlacement;
 import io.github.mykytovych.furryworld.worldgen.SettlementPoolElement;
 import io.github.mykytovych.furryworld.worldgen.SettlementStructure;
+import io.github.mykytovych.furryworld.worldgen.SettlementStyleProcessor;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -19,6 +21,8 @@ public final class ModStructures {
             DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, FurryWorld.MOD_ID);
     private static final DeferredRegister<StructurePoolElementType<?>> POOL_ELEMENT_TYPES =
             DeferredRegister.create(Registries.STRUCTURE_POOL_ELEMENT, FurryWorld.MOD_ID);
+    private static final DeferredRegister<StructureProcessorType<?>> PROCESSOR_TYPES =
+            DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, FurryWorld.MOD_ID);
 
     public static final DeferredHolder<StructureType<?>, StructureType<SettlementStructure>> SETTLEMENT =
             TYPES.register("settlement", () -> () -> SettlementStructure.CODEC);
@@ -29,6 +33,9 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePoolElementType<?>, StructurePoolElementType<SettlementPoolElement>> SETTLEMENT_POOL_ELEMENT =
             POOL_ELEMENT_TYPES.register("settlement", () -> () -> SettlementPoolElement.CODEC);
 
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<SettlementStyleProcessor>> SETTLEMENT_STYLE_PROCESSOR =
+            PROCESSOR_TYPES.register("settlement_style", () -> () -> SettlementStyleProcessor.CODEC);
+
     private ModStructures() {
     }
 
@@ -36,5 +43,6 @@ public final class ModStructures {
         TYPES.register(modEventBus);
         PLACEMENT_TYPES.register(modEventBus);
         POOL_ELEMENT_TYPES.register(modEventBus);
+        PROCESSOR_TYPES.register(modEventBus);
     }
 }

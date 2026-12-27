@@ -4,6 +4,7 @@ import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ResidentEntity;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
 import io.github.mykytovych.furryworld.world.SettlementData.PlayerRecord;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -13,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -20,6 +22,10 @@ import net.minecraft.world.phys.AABB;
 
 /** Finds settlements by their stands and keeps the reputation of players in them. */
 public final class Settlements {
+    /** Measuring a settlement takes some time, and houses do not change every moment. */
+    private static final int SIZE_LIFETIME = 100;
+    private static final int TICKS_PER_SECOND = 20;
+
     private Settlements() {
     }
 
@@ -27,6 +33,64 @@ public final class Settlements {
     public static Optional<BlockPos> findNearest(ServerLevel level, BlockPos pos, int radius) {
         return level.getPoiManager().findClosest(type -> type.is(ModPoiTypes.SETTLEMENT_STAND.getKey()), pos, radius,
                 PoiManager.Occupancy.ANY);
+    }
+
+    /** Returns the stand of the settlement this place belongs to. */
+    public static Optional<BlockPos> findContaining(ServerLevel level, BlockPos pos) {
+        int maxRadius = Math.max(ServerConfig.SETTLEMENT_RADIUS.get(), ServerConfig.SETTLEMENT_MAX_RADIUS.get());
+        return level.getPoiManager().findAll(type -> type.is(ModPoiTypes.SETTLEMENT_STAND.getKey()), stand -> true, pos, maxRadius, PoiManager.Occupancy.ANY)
+                .filter(stand -> stand.distSqr(pos) <= Mth.square((double) getSize(level, stand).radius()))
+                .min(Comparator.comparingDouble(pos::distSqr));
+    }
+
+    public static SettlementSize getSize(ServerLevel level, BlockPos stand) {
+        SettlementData data = SettlementData.get(level);
+        SettlementSize size = data.sizes.get(stand);
+        if (size == null || level.getGameTime() - size.time() >= SIZE_LIFETIME) {
+            size = measureNow(level, stand);
+        }
+        return size;
+    }
+
+    static SettlementSize measureNow(ServerLevel level, BlockPos stand) {
+        SettlementSize size = SettlementSize.measure(level, stand);
+        SettlementData.get(level).sizes.put(stand.immutable(), size);
+        return size;
+    }
+
+    public static int countResidents(ServerLevel level, BlockPos stand) {
+        return SettlementData.get(level).residents.getOrDefault(stand, Set.of()).size();
+    }
+
+    /** Whether a new resident would have a bed. */
+    public static boolean hasRoom(ServerLevel level, BlockPos stand) {
+        int residents = countResidents(level, stand);
+        return residents < ServerConfig.SETTLEMENT_MAX_RESIDENTS.get() && residents < getSize(level, stand).beds().size();
+    }
+
+    /** Whether it is time for a cub. There is always a pause between two of them, also before the first one. */
+    public static boolean isReadyForCub(ServerLevel level, BlockPos stand) {
+        if (!hasRoom(level, stand) || SettlementRaids.isActive(level, stand)) {
+            return false;
+        }
+        Long time = SettlementData.get(level).birthTimes.get(stand);
+        if (time == null) {
+            postponeBirths(level, stand);
+            return false;
+        }
+        return level.getGameTime() >= time;
+    }
+
+    public static void postponeBirths(ServerLevel level, BlockPos stand) {
+        SettlementData data = SettlementData.get(level);
+        data.birthTimes.put(stand.immutable(), level.getGameTime() + (long) ServerConfig.BIRTH_INTERVAL.get() * TICKS_PER_SECOND);
+        data.setDirty();
+    }
+
+    /** Shows a message above the hotbar to everybody in the settlement. */
+    public static void announce(ServerLevel level, BlockPos stand, Component message) {
+        int radius = getSize(level, stand).radius();
+        level.getPlayers(player -> stand.closerToCenterThan(player.position(), radius)).forEach(player -> player.displayClientMessage(message, true));
     }
 
     public static void addResident(ServerLevel level, BlockPos stand, UUID resident) {
@@ -53,7 +117,7 @@ public final class Settlements {
             return !residents.isEmpty();
         }
         // Nobody has signed up here yet: the residents are not loaded, just appeared or were gone before the mod kept this list.
-        int radius = ServerConfig.SETTLEMENT_RADIUS.get();
+        int radius = getSize(level, stand).radius();
         boolean loaded = ChunkPos.rangeClosed(new ChunkPos(stand), (radius >> 4) + 1).allMatch(chunk -> level.areEntitiesLoaded(chunk.toLong()));
         if (!loaded || !level.getEntitiesOfClass(ResidentEntity.class, new AABB(stand).inflate(radius),
                 resident -> resident.getHome() == null || resident.getHome().equals(stand)).isEmpty()) {

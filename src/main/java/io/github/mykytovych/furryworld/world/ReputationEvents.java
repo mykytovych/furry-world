@@ -7,6 +7,7 @@ import io.github.mykytovych.furryworld.entity.WolfEntity;
 import io.github.mykytovych.furryworld.registry.ModTags;
 import io.github.mykytovych.furryworld.worldgen.SettlementPoolElement;
 import io.github.mykytovych.furryworld.worldgen.SettlementStructure;
+import io.github.mykytovych.furryworld.worldgen.SettlementStyle;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -65,6 +66,7 @@ public final class ReputationEvents {
         } else if (event.getEntity() instanceof WolfEntity wolf && isJudged(killer)) {
             ServerPlayer player = (ServerPlayer) killer;
             Settlements.findNearest(player.serverLevel(), wolf.blockPosition(), ServerConfig.REPUTATION_WOLF_KILL_RADIUS.get())
+                    .or(() -> Settlements.findContaining(player.serverLevel(), wolf.blockPosition()))
                     .ifPresent(stand -> Settlements.changeReputation(player, stand, ServerConfig.REPUTATION_WOLF_KILL.get()));
         }
     }
@@ -97,10 +99,14 @@ public final class ReputationEvents {
     /** Compares the block with the structure file, so blocks placed by players do not count. */
     private static boolean isPartOfBuilding(ServerLevel level, BlockPos pos, BlockState state) {
         StructureStart start = level.structureManager().getStructureWithPieceAt(pos, structure -> structure.value() instanceof SettlementStructure);
+        if (!start.isValid()) {
+            return false;
+        }
+        SettlementStyle style = SettlementStyle.of(level, start.getPieces().getFirst().getBoundingBox());
         for (StructurePiece piece : start.getPieces()) {
             if (piece instanceof PoolElementStructurePiece poolPiece && piece.getBoundingBox().isInside(pos)
                     && poolPiece.getElement() instanceof SettlementPoolElement element
-                    && element.containsBlock(level.getStructureManager(), poolPiece.getPosition(), poolPiece.getRotation(), pos, state.getBlock())) {
+                    && element.containsBlock(level.getStructureManager(), style, poolPiece.getPosition(), poolPiece.getRotation(), pos, state.getBlock())) {
                 return true;
             }
         }
@@ -150,7 +156,7 @@ public final class ReputationEvents {
     }
 
     private static void changeForPlace(ServerPlayer player, BlockPos pos, int change) {
-        Settlements.findNearest(player.serverLevel(), pos, ServerConfig.SETTLEMENT_RADIUS.get())
+        Settlements.findContaining(player.serverLevel(), pos)
                 .ifPresent(stand -> Settlements.changeReputation(player, stand, change));
     }
 
