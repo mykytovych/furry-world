@@ -49,7 +49,7 @@ public class TendLivestockGoal extends Goal {
     @Override
     public boolean canUse() {
         long time = herder.level().getGameTime();
-        if (time < nextStartTime) {
+        if (herder.isBaby() || time < nextStartTime) {
             return false;
         }
         nextStartTime = time + RETRY_TICKS;

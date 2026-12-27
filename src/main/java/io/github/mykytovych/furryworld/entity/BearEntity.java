@@ -2,6 +2,8 @@ package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
+import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
+import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
@@ -51,11 +54,30 @@ public class BearEntity extends ResidentEntity<BearVariant> {
     protected void registerGoals() {
         super.registerGoals();
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.65));
+        // Until he grows up, he runs and hides like the others.
+        goalSelector.addGoal(1, new FleeFromBarbarianGoal(this));
+        goalSelector.addGoal(2, new PanicGoal(this, 1.4) {
+            @Override
+            protected boolean shouldPanic() {
+                return isTimid() && super.shouldPanic();
+            }
+        });
+        goalSelector.addGoal(3, new HideInBuildingGoal(this));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.65));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, this::isEnemyOfSettlement));
         targetSelector.addGoal(3, new DetectionTargetGoal<>(this, Mob.class,
                 target -> target instanceof Enemy && isWithinRestriction(target.blockPosition())));
+    }
+
+    @Override
+    public boolean isTimid() {
+        return isBaby();
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return !isBaby() && super.canAttack(target);
     }
 
     private boolean isEnemyOfSettlement(LivingEntity player) {

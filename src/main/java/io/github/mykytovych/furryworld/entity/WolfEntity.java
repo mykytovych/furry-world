@@ -85,7 +85,8 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
             BlockPos pos, RandomSource random) {
         return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ())
                 && checkMonsterSpawnRules(type, level, spawnType, pos, random)
-                && Settlements.findNearest(level.getLevel(), pos, ServerConfig.WOLF_SETTLEMENT_DISTANCE.get()).isEmpty();
+                && Settlements.findNearest(level.getLevel(), pos, ServerConfig.WOLF_SETTLEMENT_DISTANCE.get()).isEmpty()
+                && Settlements.findContaining(level.getLevel(), pos).isEmpty();
     }
 
     @Override
@@ -103,7 +104,7 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, player -> !FursuitItem.isWearingFullSuit(player)));
-        targetSelector.addGoal(3, new DetectionTargetGoal<>(this, BearEntity.class, null));
+        targetSelector.addGoal(3, new DetectionTargetGoal<>(this, BearEntity.class, bear -> !bear.isBaby()));
         targetSelector.addGoal(4, new DetectionTargetGoal<>(this, ResidentEntity.class, null));
     }
 

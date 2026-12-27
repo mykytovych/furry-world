@@ -25,6 +25,10 @@ final class SettlementData extends SavedData {
     final Map<BlockPos, SettlementRaid> raids = new HashMap<>();
     /** The game day of the last night raid of each settlement. */
     final Map<BlockPos, Long> raidDays = new HashMap<>();
+    /** The game time from which the next cub may be born in each settlement. */
+    final Map<BlockPos, Long> birthTimes = new HashMap<>();
+    /** Recently measured settlements. They are not saved. */
+    final Map<BlockPos, SettlementSize> sizes = new HashMap<>();
 
     private SettlementData() {
     }
@@ -60,6 +64,10 @@ final class SettlementData extends SavedData {
         for (Tag element : tag.getList("RaidDays", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) element;
             data.raidDays.put(BlockPos.of(entry.getLong("Stand")), entry.getLong("Day"));
+        }
+        for (Tag element : tag.getList("Births", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) element;
+            data.birthTimes.put(BlockPos.of(entry.getLong("Stand")), entry.getLong("Time"));
         }
         return data;
     }
@@ -102,6 +110,15 @@ final class SettlementData extends SavedData {
             days.add(entry);
         });
         tag.put("RaidDays", days);
+
+        ListTag births = new ListTag();
+        birthTimes.forEach((stand, time) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("Stand", stand.asLong());
+            entry.putLong("Time", time);
+            births.add(entry);
+        });
+        tag.put("Births", births);
         return tag;
     }
 

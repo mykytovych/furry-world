@@ -176,7 +176,8 @@ public final class SettlementRaids {
         SettlementData data = SettlementData.get(level);
         long today = Settlements.today(level);
         for (ServerPlayer player : level.getPlayers(player -> player.isAlive() && !player.isSpectator())) {
-            Optional<BlockPos> stand = Settlements.findNearest(level, player.blockPosition(), ServerConfig.RAID_PLAYER_RADIUS.get());
+            Optional<BlockPos> stand = Settlements.findNearest(level, player.blockPosition(), ServerConfig.RAID_PLAYER_RADIUS.get())
+                    .or(() -> Settlements.findContaining(level, player.blockPosition()));
             if (stand.isPresent() && data.raidDays.getOrDefault(stand.get(), -1L) != today
                     && Settlements.isInhabited(level, stand.get()) && isRaidPlanned(level, stand.get(), today, time) && start(level, stand.get())) {
                 data.raidDays.put(stand.get(), today);
@@ -194,6 +195,13 @@ public final class SettlementRaids {
     @Nullable
     private static BlockPos findPackPosition(ServerLevel level, BlockPos stand) {
         int distance = ServerConfig.RAID_SPAWN_DISTANCE.get();
+        BlockPos outside = findPackPosition(level, stand, Math.max(distance, Settlements.getSize(level, stand).radius() + PACK_SPREAD));
+        // The world may not be loaded that far.
+        return outside != null ? outside : findPackPosition(level, stand, distance);
+    }
+
+    @Nullable
+    private static BlockPos findPackPosition(ServerLevel level, BlockPos stand, int distance) {
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
             float angle = level.getRandom().nextFloat() * Mth.TWO_PI;
             BlockPos pos = findGround(level, stand.getX() + Mth.floor(Mth.cos(angle) * distance), stand.getZ() + Mth.floor(Mth.sin(angle) * distance));

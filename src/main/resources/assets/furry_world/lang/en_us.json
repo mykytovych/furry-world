@@ -96,5 +96,13 @@
   "gui.furry_world.stand.patterns": "Fursuit patterns",
   "gui.furry_world.stand.pattern.locked": "From level: %s (%s points)",
   "gui.furry_world.stand.pattern.owned": "You already have it with you",
-  "gui.furry_world.stand.pattern.take": "Click to take"
+  "gui.furry_world.stand.pattern.take": "Click to take",
+  "gui.furry_world.stand.population.growing": "Residents: %s, beds: %s. There is room for a cub.",
+  "gui.furry_world.stand.population.full": "Residents: %s, beds: %s. Build a house with a bed nearby so that the settlement can grow.",
+  "message.furry_world.cub": "He is still little. Let him grow up",
+  "message.furry_world.cub.born": "A cub was born in the settlement: %s",
+  "message.furry_world.bed.added": "This bed belongs to the settlement now. Beds: %s, residents: %s",
+  "message.furry_world.bed.no_roof": "This bed needs a roof before anybody moves in",
+  "commands.furry_world.cub.born": "A cub was born in the nearest settlement",
+  "commands.furry_world.cub.failed": "The nearest settlement has no free bed under a roof"
 }

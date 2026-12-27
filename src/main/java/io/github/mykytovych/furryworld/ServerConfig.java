@@ -198,12 +198,52 @@ public final class ServerConfig {
             .defineInRange("separation", 6, 0, 4095);
 
     public static final ModConfigSpec.IntValue SETTLEMENT_MAX_HEIGHT_DIFFERENCE = BUILDER
-            .comment("A settlement appears only where the ground differs in height by no more than this many blocks.")
+            .comment("A small settlement appears only where the ground differs in height by no more than this many blocks. Bigger ones may use more.")
             .defineInRange("max_height_difference", 10, 1, 256);
 
+    public static final ModConfigSpec.DoubleValue SETTLEMENT_SMALL_CHANCE = BUILDER
+            .comment("How many of the settlements are small. Where the ground is too uneven for a bigger one, a small one may appear too.")
+            .defineInRange("small_chance", 0.3, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SETTLEMENT_LARGE_CHANCE = BUILDER
+            .comment("How many of the settlements are large. The rest are medium.")
+            .defineInRange("large_chance", 0.3, 0.0, 1.0);
+
     public static final ModConfigSpec.IntValue SETTLEMENT_RADIUS = BUILDER
-            .comment("How far from the stand, in blocks, residents walk. A resident closer than this to a stand joins the settlement.")
+            .comment("Size of the smallest settlement: how far from the stand, in blocks, residents walk. Beds under a roof make it bigger.")
             .defineInRange("radius", 32, 8, 128);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_EXPANSION = BUILDER
+            .comment("A bed under a roof inside a settlement moves its border at least this many blocks beyond the bed.")
+            .defineInRange("expansion", 16, 0, 64);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_MAX_RADIUS = BUILDER
+            .comment("A settlement cannot get bigger than this.")
+            .defineInRange("max_radius", 96, 8, 128);
+
+    public static final ModConfigSpec.IntValue SETTLEMENT_MAX_RESIDENTS = BUILDER
+            .comment("No cubs are born in a settlement with this many residents. 0 turns births off.")
+            .defineInRange("max_residents", 40, 0, 1000);
+
+    public static final ModConfigSpec.IntValue BIRTH_INTERVAL = BUILDER
+            .comment("While a settlement has a free bed under a roof, a cub is born there about every this many seconds.")
+            .defineInRange("birth_interval", 300, 1, 86400);
+
+    public static final ModConfigSpec.IntValue CUB_GROWTH_TIME = BUILDER
+            .comment("How many seconds it takes a cub to grow up. A game day has 1200.")
+            .defineInRange("cub_growth_time", 1200, 1, 86400);
+
+    public static final ModConfigSpec.IntValue CUB_FOX_WEIGHT = BUILDER
+            .comment("How often a cub is a fox compared to the other two.")
+            .defineInRange("cub_fox_weight", 5, 0, 1000);
+
+    public static final ModConfigSpec.IntValue CUB_DOG_WEIGHT = BUILDER
+            .comment("How often a cub is a dog.")
+            .defineInRange("cub_dog_weight", 3, 0, 1000);
+
+    public static final ModConfigSpec.IntValue CUB_BEAR_WEIGHT = BUILDER
+            .comment("How often a cub is a bear.")
+            .defineInRange("cub_bear_weight", 2, 0, 1000);
 
     static {
         BUILDER.pop();
@@ -219,7 +259,7 @@ public final class ServerConfig {
             .defineInRange("player_radius", 48, 1, 128);
 
     public static final ModConfigSpec.IntValue RAID_SPAWN_DISTANCE = BUILDER
-            .comment("How far from the stand, in blocks, the pack appears.")
+            .comment("How far from the stand, in blocks, the pack appears. Around a big settlement it appears farther away.")
             .defineInRange("spawn_distance", 48, 16, 96);
 
     public static final ModConfigSpec.IntValue RAID_MIN_WOLVES = BUILDER

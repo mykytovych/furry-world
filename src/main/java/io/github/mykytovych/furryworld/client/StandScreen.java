@@ -65,9 +65,12 @@ public class StandScreen extends Screen {
     @Override
     protected void init() {
         ReputationLevel level = ReputationLevel.of(stand.reputation());
-        Component text = stand.inhabited() ? level.description() : Component.translatable("gui.furry_world.stand.abandoned");
-        description = font.split(text, WIDTH - 2 * MARGIN);
-        panelHeight = stand.inhabited() ? requestsY() + stand.requests().size() * ROW_HEIGHT + PATTERNS_HEIGHT
+        Component text = stand.population().inhabited() ? level.description() : Component.translatable("gui.furry_world.stand.abandoned");
+        description = new ArrayList<>(font.split(text, WIDTH - 2 * MARGIN));
+        if (stand.population().inhabited()) {
+            description.addAll(font.split(describePopulation(), WIDTH - 2 * MARGIN));
+        }
+        panelHeight = stand.population().inhabited() ? requestsY() + stand.requests().size() * ROW_HEIGHT + PATTERNS_HEIGHT
                 : DESCRIPTION_Y + description.size() * LINE_HEIGHT + MARGIN;
         left = (width - WIDTH) / 2;
         top = (height - panelHeight) / 2;
@@ -83,7 +86,7 @@ public class StandScreen extends Screen {
             buttons.add(addRenderableWidget(button));
         }
         patternButtons.clear();
-        if (stand.inhabited()) {
+        if (stand.population().inhabited()) {
             FursuitPart[] parts = FursuitPart.values();
             int x = left + WIDTH - MARGIN - parts.length * (PatternButton.SIZE + PATTERN_GAP) + PATTERN_GAP;
             for (FursuitPart part : parts) {
@@ -94,6 +97,13 @@ public class StandScreen extends Screen {
             }
         }
         updateButtons();
+    }
+
+    private Component describePopulation() {
+        int residents = stand.population().residents();
+        int beds = stand.population().beds();
+        String key = beds > residents ? "gui.furry_world.stand.population.growing" : "gui.furry_world.stand.population.full";
+        return Component.translatable(key, residents, beds);
     }
 
     private int patternsY() {
@@ -140,7 +150,7 @@ public class StandScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         drawCentered(graphics, title, top + 10, COLOR_TEXT);
         renderReputation(graphics);
-        if (!stand.inhabited()) {
+        if (!stand.population().inhabited()) {
             return;
         }
         int requestsY = top + requestsY();

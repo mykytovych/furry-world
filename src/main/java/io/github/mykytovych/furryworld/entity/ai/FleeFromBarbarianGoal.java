@@ -44,7 +44,7 @@ public class FleeFromBarbarianGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (resident.isAwayFromHome() || resident.tickCount < nextTryTick) {
+        if (!resident.isTimid() || resident.isAwayFromHome() || resident.tickCount < nextTryTick) {
             return false;
         }
         barbarian = findBarbarian();

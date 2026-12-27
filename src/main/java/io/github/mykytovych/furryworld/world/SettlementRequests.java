@@ -75,8 +75,10 @@ public final class SettlementRequests {
 
     private static void sendStand(ServerPlayer player, BlockPos stand, boolean open) {
         ServerLevel level = player.serverLevel();
+        StandPayload.Population population = new StandPayload.Population(Settlements.isInhabited(level, stand),
+                Settlements.countResidents(level, stand), Settlements.measureNow(level, stand).beds().size());
         PacketDistributor.sendToPlayer(player, new StandPayload(stand, open, Settlements.today(level),
-                Settlements.getReputation(level, stand, player.getUUID()), Settlements.isInhabited(level, stand), findRequests(level, stand, player.getUUID())));
+                Settlements.getReputation(level, stand, player.getUUID()), population, findRequests(level, stand, player.getUUID())));
     }
 
     /** The requests follow from the settlement, the player and the day, so only the completed ones have to be saved. */
