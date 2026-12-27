@@ -168,13 +168,11 @@ public final class Settlements {
                 newLevel.displayName().withStyle(newLevel.color())).withStyle(change > 0 ? ChatFormatting.GREEN : ChatFormatting.RED), true);
     }
 
-    /** Remembers that the player got food today. Returns false if they already had some. */
-    public static boolean takeDailyFood(ServerLevel level, BlockPos stand, UUID player) {
-        PlayerRecord playerRecord = getRecordOfToday(level, stand, player);
-        if (playerRecord.gotFood) {
+    /** Remembers that the player got this gift today. Returns false if they already had one of this kind. */
+    public static boolean takeDailyGift(ServerLevel level, BlockPos stand, UUID player, SettlementGift gift) {
+        if (!getRecordOfToday(level, stand, player).gifts.add(gift)) {
             return false;
         }
-        playerRecord.gotFood = true;
         SettlementData.get(level).setDirty();
         return true;
     }
@@ -195,7 +193,7 @@ public final class Settlements {
             }
             playerRecord.day = today;
             playerRecord.completedRequests = 0;
-            playerRecord.gotFood = false;
+            playerRecord.gifts.clear();
             data.setDirty();
         }
         return playerRecord;

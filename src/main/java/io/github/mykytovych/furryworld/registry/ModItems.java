@@ -113,6 +113,12 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> BEAR_SPAWN_EGG = ITEMS.registerItem("bear_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.BEAR, 0x6B4630, 0x2B9188, properties));
 
+    public static final DeferredItem<DeferredSpawnEggItem> MOLE_SPAWN_EGG = ITEMS.registerItem("mole_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.MOLE, 0x34333D, 0xE0AB35, properties));
+
+    public static final DeferredItem<DeferredSpawnEggItem> BEAVER_SPAWN_EGG = ITEMS.registerItem("beaver_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.BEAVER, 0x7A482C, 0xB23A32, properties));
+
     private ModItems() {
     }
 

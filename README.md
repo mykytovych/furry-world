@@ -6,10 +6,10 @@ The mod is in early development.
 
 ## What is in the mod now
 
-- **Settlements**: small, medium and large villages with a square and a stand in the middle, a storage with a chest, guards, animal pens and different houses. Bigger ones also have workshops, gardens, a playground, a pond or a market. They appear on fairly flat ground in plains, forests, birch forests, meadows, taigas, savannas and snowy plains, and are built of local materials. Foxes, dogs and bears live there and stay close to home. To find one, use `/locate structure furry_world:settlement`. Foxes and dogs hide in houses at night and when a barbarian wolf is near.
-- **Growing settlements**: while a settlement has a free bed under a roof, two adults raise a cub there about every 5 minutes. The cub may be a fox, a dog or a bear, plays tag with others and grows up in one game day. To make room for more residents, build any house with a bed nearby: it becomes a part of the settlement, and the border moves outwards with it. The stand shows how many residents and beds there are.
-- **Reputation**: every settlement remembers each player separately. Use the stand to see your reputation and to complete daily requests. Killing wolves nearby helps too. Hitting residents, taking things from the storage chest and breaking buildings makes it worse. Bears attack enemies, and dogs share food only with acquaintances. If nobody is left alive in a settlement, its requests stop and your reputation there no longer changes.
-- **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Foxes and dogs hide during a raid and run away from wolves that get close. The game rules `disableRaids` and `doMobSpawning` turn night raids off.
+- **Settlements**: small, medium and large villages with a square and a stand in the middle, a storage with a chest, guards, animal pens and different houses. Most also have a mine or a sawmill, and bigger ones have workshops, gardens, a playground, a pond or a market. They appear on fairly flat ground in plains, forests, birch forests, meadows, taigas, savannas and snowy plains, and are built of local materials. Foxes, dogs, bears, moles and beavers live there and stay close to home. To find one, use `/locate structure furry_world:settlement`. Everybody except the bears hides in houses at night and when a barbarian wolf is near.
+- **Growing settlements**: while a settlement has a free bed under a roof, two adults raise a cub there about every 5 minutes. The cub may be a fox, a dog, a bear, a mole or a beaver, plays tag with others and grows up in one game day. To make room for more residents, build any house with a bed nearby: it becomes a part of the settlement, and the border moves outwards with it. The stand shows how many residents and beds there are.
+- **Reputation**: every settlement remembers each player separately. Use the stand to see your reputation and to complete daily requests. Killing wolves nearby helps too. Hitting residents, taking things from the storage chest and breaking buildings makes it worse. Bears attack enemies, and those with a job share only with acquaintances. If nobody is left alive in a settlement, its requests stop and your reputation there no longer changes.
+- **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Everybody except the bears hides during a raid and runs away from wolves that get close. The game rules `disableRaids` and `doMobSpawning` turn night raids off.
 - **Companion**: a fox travels with friends of his settlement. Right-click him to take him along. He follows you, picks up items around you and brings them over, but leaves things that players threw away. Right-click him again to make him wait, and sneak and right-click to send him home. You can have one companion at a time. If monsters or an accident would kill him, he drops his bag and flees home. He does not travel to other dimensions.
 - **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
 - **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
@@ -21,6 +21,8 @@ The mod is in early development.
 - **Resident fox**: walks on two legs and comes in three fur colors: red, snow and silver. He wanders around the settlement and can become your companion. Then he carries a backpack.
 - **Barbarian wolf**: a hostile mob with a club. He comes in gray, black and brown, roams the surface at night in packs of 2-3 and attacks players and residents on sight. Players come first, then bears. He does not spawn near settlements.
 - **Herder dog**: a green resident in a straw hat. He looks after cows, sheep, pigs, chickens and goats: heals them, helps their young grow and breeds them while the herd is small. Right-click him and he shares food with you once per game day, if his settlement knows you.
+- **Miner mole**: a short resident with a helmet, big digging paws and an Owonite pickaxe. Right-click him and he shares coal, raw metals, stone or sometimes Owonite with you once per game day, if his settlement knows you.
+- **Lumberjack beaver**: a resident in a checked shirt with an axe and a flat tail. He shares logs and saplings of local trees in the same way.
 - **Guardian bear**: a big resident with a halberd. He attacks barbarian wolves and other hostile mobs on sight, except creepers. He leaves players alone until they hit him or become enemies of his settlement.
 
 The dog and the bear have three fur colors each. Every resident slowly heals when he is not fighting and has a spawn egg.
@@ -35,11 +37,11 @@ Everything is in `config/furry_world-server.toml`: ore frequency and heights, pa
 |---|---|---|
 | Enemy | below 0 | bears attack you |
 | Stranger | 0-24 | requests on the stand |
-| Acquaintance | 25-59 | food from herders once per game day, pattern of the fursuit paws |
+| Acquaintance | 25-59 | gifts from herders, miners and lumberjacks once per game day, pattern of the fursuit paws |
 | Friend | 60-119 | a fox can become your companion, patterns of the fursuit pants and body |
 | One of Their Own | 120+ | pattern of the fursuit head |
 
-Operators can set their reputation in the nearest settlement with `/furry_world reputation <points>` and start a raid there with `/furry_world raid` and bring a cub into a free bed with `/furry_world cub`. Requests come from data packs: `data/<namespace>/furry_world/settlement_request/`.
+Operators can set their reputation in the nearest settlement with `/furry_world reputation <points>` and start a raid there with `/furry_world raid` and bring a cub into a free bed with `/furry_world cub`. Requests come from data packs: `data/<namespace>/furry_world/settlement_request/`. What moles and beavers share is in the loot tables `furry_world:gameplay/miner_gift` and `furry_world:gameplay/lumberjack_gift`.
 
 ## Requirements
 

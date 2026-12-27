@@ -127,6 +127,8 @@ public class RaiseCubGoal extends Goal {
                 .add(ModEntities.FOX.get(), ServerConfig.CUB_FOX_WEIGHT.get())
                 .add(ModEntities.DOG.get(), ServerConfig.CUB_DOG_WEIGHT.get())
                 .add(ModEntities.BEAR.get(), ServerConfig.CUB_BEAR_WEIGHT.get())
+                .add(ModEntities.MOLE.get(), ServerConfig.CUB_MOLE_WEIGHT.get())
+                .add(ModEntities.BEAVER.get(), ServerConfig.CUB_BEAVER_WEIGHT.get())
                 .build().getRandomValue(level.getRandom()).orElse(null);
         ResidentEntity<?> cub = type == null ? null : type.create(level);
         if (cub == null) {
