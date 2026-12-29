@@ -12,6 +12,7 @@ import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -66,6 +67,19 @@ public final class SettlementRequests {
             ItemHandlerHelper.giveItemToPlayer(player, pattern);
         }
         sendStand(player, stand, false);
+    }
+
+    /** Takes all stolen sacks in the stack and adds reputation for each. It does not matter which settlement they come from. */
+    public static void returnStolen(ServerPlayer player, BlockPos stand, ItemStack sacks) {
+        ServerLevel level = player.serverLevel();
+        if (!Settlements.isInhabited(level, stand)) {
+            player.displayClientMessage(Component.translatable("gui.furry_world.stand.abandoned"), true);
+            return;
+        }
+        int count = sacks.getCount();
+        sacks.shrink(count);
+        Settlements.changeReputation(player, stand, count * ServerConfig.REPUTATION_STOLEN_SACK.get());
+        level.playSound(null, stand, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
     }
 
     private static boolean canUse(ServerPlayer player, BlockPos stand) {

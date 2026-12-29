@@ -32,6 +32,8 @@
   "effect.furry_world.sadness": "Sadness",
   "advancements.furry_world.mine_owonite.title": "I crave that mineral",
   "advancements.furry_world.mine_owonite.description": "Mine your first Owonite",
+  "item.furry_world.stolen_sack": "Stolen Sack",
+  "tooltip.furry_world.stolen_sack": "Wolves took it from a settlement. Right-click a stand to give it back",
   "item.furry_world.fox_spawn_egg": "Resident Fox Spawn Egg",
   "entity.furry_world.fox": "Fox",
   "item.furry_world.wolf_spawn_egg": "Barbarian Wolf Spawn Egg",

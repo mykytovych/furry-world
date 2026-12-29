@@ -32,6 +32,8 @@
   "effect.furry_world.sadness": "Смуток",
   "advancements.furry_world.mine_owonite.title": "I crave that mineral",
   "advancements.furry_world.mine_owonite.description": "Здобудьте свій перший ОвОніт",
+  "item.furry_world.stolen_sack": "Украдена торбинка",
+  "tooltip.furry_world.stolen_sack": "Вовки забрали її в поселення. Натисніть правою кнопкою на стенд, щоб повернути",
   "item.furry_world.fox_spawn_egg": "Яйце призову лисиці-жителя",
   "entity.furry_world.fox": "Лисиця",
   "item.furry_world.wolf_spawn_egg": "Яйце призову вовка-варвара",
