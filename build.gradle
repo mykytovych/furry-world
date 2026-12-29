@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.151'
+    id 'net.neoforged.moddev' version '2.0.152'
     id 'idea'
 }
 
@@ -8,18 +8,19 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    // The game version is in the file name, because there is a separate file for each of them.
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
-// Minecraft 1.21.1 ships with Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// Minecraft 26.4.1 ships with Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
     maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
-            includeGroup 'software.bernie.geckolib'
+            includeGroup 'com.geckolib'
         }
     }
 }
@@ -33,11 +34,6 @@ sourceSets.main.resources {
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        minecraftVersion = project.parchment_minecraft_version
-        mappingsVersion = project.parchment_mappings_version
-    }
 
     runs {
         client {
@@ -70,7 +66,7 @@ neoForge {
 }
 
 dependencies {
-    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 }
 
 // Fills in the ${...} placeholders in src/main/templates.

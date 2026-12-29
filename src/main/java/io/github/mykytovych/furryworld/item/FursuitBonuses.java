@@ -3,7 +3,7 @@ package io.github.mykytovych.furryworld.item;
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -22,12 +22,12 @@ import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** What each part of a fursuit does. Wolves look for the full suit themselves. */
 @EventBusSubscriber(modid = FurryWorld.MOD_ID)
 public final class FursuitBonuses {
-    private static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "fursuit");
+    private static final Identifier MODIFIER_ID = Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "fursuit");
     private static final int NIGHT_VISION_TICKS = 300;
     /** The game starts to flicker when 200 ticks are left, so the effect is renewed before that. */
     private static final int NIGHT_VISION_RENEWAL = 220;
@@ -43,9 +43,9 @@ public final class FursuitBonuses {
             return;
         }
         if (item.getPart() == FursuitPart.BODY) {
-            addMultiplier(event, Attributes.FALL_DAMAGE_MULTIPLIER, -ServerConfig.FURSUIT_FALL_PROTECTION.get(), item.getEquipmentSlot());
+            addMultiplier(event, Attributes.FALL_DAMAGE_MULTIPLIER, -ServerConfig.FURSUIT_FALL_PROTECTION.get(), item.getPart().armorType().getSlot());
         } else if (item.getPart() == FursuitPart.LEGS) {
-            addMultiplier(event, Attributes.MOVEMENT_SPEED, ServerConfig.FURSUIT_SPEED_BONUS.get(), item.getEquipmentSlot());
+            addMultiplier(event, Attributes.MOVEMENT_SPEED, ServerConfig.FURSUIT_SPEED_BONUS.get(), item.getPart().armorType().getSlot());
         }
     }
 
@@ -101,7 +101,7 @@ public final class FursuitBonuses {
 
     private static boolean isStep(PlayLevelSoundEvent event) {
         return event.getSource() == SoundSource.PLAYERS && event.getSound() != null
-                && event.getSound().value().getLocation().getPath().endsWith(STEP_SOUND_SUFFIX);
+                && event.getSound().value().location().getPath().endsWith(STEP_SOUND_SUFFIX);
     }
 
     private static void makeQuiet(PlayLevelSoundEvent event) {

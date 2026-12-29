@@ -3,11 +3,11 @@ package io.github.mykytovych.furryworld.entity.ai;
 import io.github.mykytovych.furryworld.entity.ResidentEntity;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** A cub chases somebody, preferably another cub, and runs away as soon as he has caught him. */
 public class PlayTagGoal extends Goal {
@@ -34,7 +34,7 @@ public class PlayTagGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!cub.isBaby() || !cub.level().isDay() || cub.getRandom().nextInt(reducedTickDelay(AVERAGE_PAUSE)) != 0) {
+        if (!cub.isBaby() || !cub.level().isBrightOutside() || cub.getRandom().nextInt(reducedTickDelay(AVERAGE_PAUSE)) != 0) {
             return false;
         }
         List<ResidentEntity<?>> others = cub.level().getEntitiesOfClass(ResidentEntity.class, cub.getBoundingBox().inflate(SEARCH_RADIUS),

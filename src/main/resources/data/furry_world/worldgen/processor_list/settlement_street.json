@@ -12,9 +12,7 @@
             "predicate_type": "minecraft:block_match",
             "block": "minecraft:water"
           },
-          "output_state": {
-            "Name": "minecraft:spruce_planks"
-          }
+          "output_state": "minecraft:spruce_planks"
         },
         {
           "input_predicate": {
@@ -25,9 +23,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:gravel"
-          }
+          "output_state": "minecraft:gravel"
         },
         {
           "input_predicate": {
@@ -38,9 +34,7 @@
           "location_predicate": {
             "predicate_type": "minecraft:always_true"
           },
-          "output_state": {
-            "Name": "minecraft:packed_mud"
-          }
+          "output_state": "minecraft:packed_mud"
         }
       ]
     }

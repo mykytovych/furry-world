@@ -1,14 +1,13 @@
 package io.github.mykytovych.furryworld.block;
 
-import com.mojang.serialization.MapCodec;
 import io.github.mykytovych.furryworld.registry.ModItems;
 import io.github.mykytovych.furryworld.world.SettlementRequests;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,11 +22,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** The notice board in the middle of a settlement, three blocks wide and two high. Its main part marks where the settlement is. */
 public class SettlementStandBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<SettlementStandBlock> CODEC = simpleCodec(SettlementStandBlock::new);
     public static final EnumProperty<StandPart> PART = EnumProperty.create("part", StandPart.class);
     private static final VoxelShape SHAPE_NORTH_SOUTH = Block.box(0, 0, 5, 16, 16, 11);
     private static final VoxelShape SHAPE_EAST_WEST = Block.box(5, 0, 0, 11, 16, 16);
@@ -35,11 +33,6 @@ public class SettlementStandBlock extends HorizontalDirectionalBlock {
     public SettlementStandBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, StandPart.MAIN));
-    }
-
-    @Override
-    protected MapCodec<SettlementStandBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -72,9 +65,9 @@ public class SettlementStandBlock extends HorizontalDirectionalBlock {
 
     /** The parts only exist together. */
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-        if (newState.is(this)) {
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        if (level.getBlockState(pos).is(this)) {
             return;
         }
         BlockPos main = findMain(state, pos);
@@ -87,7 +80,7 @@ public class SettlementStandBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
             BlockHitResult hitResult) {
         if (!stack.is(ModItems.STOLEN_SACK)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -95,7 +88,7 @@ public class SettlementStandBlock extends HorizontalDirectionalBlock {
         if (player instanceof ServerPlayer serverPlayer) {
             SettlementRequests.returnStolen(serverPlayer, findMain(state, pos), stack);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -103,7 +96,7 @@ public class SettlementStandBlock extends HorizontalDirectionalBlock {
         if (player instanceof ServerPlayer serverPlayer) {
             SettlementRequests.openStand(serverPlayer, findMain(state, pos));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     private static BlockPos findMain(BlockState state, BlockPos pos) {

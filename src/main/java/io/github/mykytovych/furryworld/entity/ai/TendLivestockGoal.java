@@ -7,14 +7,14 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** Walks to a farm animal nearby and takes care of it: heals it, helps it grow up or feeds a pair so that they breed. */
 public class TendLivestockGoal extends Goal {
@@ -107,7 +107,7 @@ public class TendLivestockGoal extends Goal {
     private List<Animal> findHerd() {
         double radius = ServerConfig.HERDER_TENDING_RADIUS.get();
         return herder.level().getEntitiesOfClass(Animal.class, herder.getBoundingBox().inflate(radius, SEARCH_HEIGHT, radius),
-                candidate -> candidate.isAlive() && candidate.getType().is(ModTags.LIVESTOCK));
+                candidate -> candidate.isAlive() && candidate.is(ModTags.LIVESTOCK));
     }
 
     private void tend(Animal target) {

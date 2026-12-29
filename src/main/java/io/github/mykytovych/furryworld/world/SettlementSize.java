@@ -20,7 +20,7 @@ public record SettlementSize(int radius, List<BlockPos> beds, long time) {
         int radius = ServerConfig.SETTLEMENT_RADIUS.get();
         int maxRadius = Math.max(radius, ServerConfig.SETTLEMENT_MAX_RADIUS.get());
         PoiManager poiManager = level.getPoiManager();
-        List<BlockPos> otherStands = poiManager.findAll(type -> type.is(ModPoiTypes.SETTLEMENT_STAND.getKey()), pos -> !pos.equals(stand),
+        List<BlockPos> otherStands = poiManager.findAll(type -> type.is(ModPoiTypes.SETTLEMENT_STAND.key()), pos -> !pos.equals(stand),
                 stand, 2 * maxRadius, PoiManager.Occupancy.ANY).toList();
         List<BlockPos> candidates = poiManager.findAll(type -> type.is(PoiTypes.HOME), pos -> isUnderRoof(level, pos), stand, maxRadius,
                         PoiManager.Occupancy.ANY)

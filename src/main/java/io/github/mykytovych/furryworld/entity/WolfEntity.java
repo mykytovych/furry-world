@@ -1,5 +1,14 @@
 package io.github.mykytovych.furryworld.entity;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.constant.DefaultAnimations;
+import com.geckolib.util.GeckoLibUtil;
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
@@ -8,28 +17,23 @@ import io.github.mykytovych.furryworld.entity.ai.RaidSettlementGoal;
 import io.github.mykytovych.furryworld.item.FursuitItem;
 import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -39,30 +43,24 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.constant.DefaultAnimations;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import org.jspecify.annotations.Nullable;
 
 /** A barbarian. He roams the surface at night in small packs and attacks players and residents on sight. */
-public class WolfEntity extends Monster implements GeoEntity, VariantHolder<WolfVariant> {
+public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVariant> {
     private static final String VARIANT_KEY = "Variant";
     private static final String RAID_TARGET_KEY = "RaidTarget";
     /** Raiders carry more than wolves that just wander around. */
     private static final ResourceKey<LootTable> RAIDER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "entities/wolf_raider"));
+            Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "entities/wolf_raider"));
     private static final int RAID_CHECK_INTERVAL = 40;
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String SWING_ANIMATION = "swing";
@@ -89,7 +87,7 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     }
 
     /** Like other monsters he needs darkness, but he stays out of caves and away from settlements. */
-    public static boolean checkSpawnRules(EntityType<WolfEntity> type, ServerLevelAccessor level, MobSpawnType spawnType,
+    public static boolean checkSpawnRules(EntityType<WolfEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType,
             BlockPos pos, RandomSource random) {
         return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ())
                 && checkMonsterSpawnRules(type, level, spawnType, pos, random)
@@ -134,9 +132,9 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (raidTarget != null && tickCount % RAID_CHECK_INTERVAL == 0 && !SettlementRaids.isActive((ServerLevel) level(), raidTarget)) {
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (raidTarget != null && tickCount % RAID_CHECK_INTERVAL == 0 && !SettlementRaids.isActive(level, raidTarget)) {
             raidTarget = null;
         }
     }
@@ -148,8 +146,21 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     }
 
     @Override
-    protected ResourceKey<LootTable> getDefaultLootTable() {
-        return raidTarget != null ? RAIDER_LOOT_TABLE : super.getDefaultLootTable();
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        if (raidTarget != null) {
+            dropFromLootTable(level, source, playerKilled, RAIDER_LOOT_TABLE);
+        } else {
+            super.dropFromLootTable(level, source, playerKilled);
+        }
+    }
+
+    /** The game stops mobs from walking around when players are farther than 32 blocks. A raider keeps looking for victims. */
+    @Override
+    public void checkDespawn() {
+        super.checkDespawn();
+        if (raidTarget != null) {
+            noActionTime = 0;
+        }
     }
 
     @Override
@@ -165,10 +176,16 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         }
     }
 
+    /** He does not jump into caves after his victims, or the raid would never end. */
     @Override
-    public boolean doHurtTarget(Entity target) {
+    public int getMaxFallDistance() {
+        return getComfortableFallDistance(0.0F);
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
         triggerAnim(ATTACK_CONTROLLER, SWING_ANIMATION);
-        return super.doHurtTarget(target);
+        return super.doHurtTarget(level, target);
     }
 
     @Override
@@ -189,54 +206,53 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType,
             @Nullable SpawnGroupData spawnGroupData) {
         setVariant(Util.getRandom(WolfVariant.values(), level.getRandom()));
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putString(VARIANT_KEY, getVariant().getSerializedName());
-        if (raidTarget != null) {
-            tag.put(RAID_TARGET_KEY, NbtUtils.writeBlockPos(raidTarget));
-        }
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store(VARIANT_KEY, WolfVariant.CODEC, getVariant());
+        output.storeNullable(RAID_TARGET_KEY, BlockPos.CODEC, raidTarget);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        raidTarget = NbtUtils.readBlockPos(tag, RAID_TARGET_KEY).orElse(null);
-        if (tag.contains(VARIANT_KEY)) {
-            WolfVariant.CODEC.parse(NbtOps.INSTANCE, tag.get(VARIANT_KEY)).result().ifPresent(this::setVariant);
-        }
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        raidTarget = input.read(RAID_TARGET_KEY, BlockPos.CODEC).orElse(null);
+        input.read(VARIANT_KEY, WolfVariant.CODEC).ifPresent(this::setVariant);
     }
 
     @Override
+    @Nullable
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WOLF_GROWL;
+        return CanineSounds.get(WolfSoundVariant.WolfSoundSet::growlSound);
     }
 
     @Override
+    @Nullable
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.WOLF_HURT;
+        return CanineSounds.get(WolfSoundVariant.WolfSoundSet::hurtSound);
     }
 
     @Override
+    @Nullable
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return CanineSounds.get(WolfSoundVariant.WolfSoundSet::deathSound);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "movement", ANIMATION_BLEND_TICKS,
+        controllers.add(new AnimationController<>("movement", ANIMATION_BLEND_TICKS,
                 state -> state.setAndContinue(movementAnimation(state))));
-        controllers.add(new AnimationController<>(this, ATTACK_CONTROLLER, 0, state -> PlayState.STOP)
+        controllers.add(new AnimationController<>(ATTACK_CONTROLLER, 0, state -> PlayState.STOP)
                 .triggerableAnim(SWING_ANIMATION, DefaultAnimations.ATTACK_SWING));
     }
 
-    private RawAnimation movementAnimation(AnimationState<WolfEntity> state) {
+    private RawAnimation movementAnimation(AnimationTest<?> state) {
         if (!state.isMoving()) {
             return DefaultAnimations.IDLE;
         }

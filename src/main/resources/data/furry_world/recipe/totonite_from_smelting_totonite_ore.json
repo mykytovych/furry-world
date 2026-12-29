@@ -2,9 +2,7 @@
   "type": "minecraft:smelting",
   "category": "misc",
   "group": "totonite",
-  "ingredient": {
-    "item": "furry_world:totonite_ore"
-  },
+  "ingredient": "furry_world:totonite_ore",
   "result": {
     "id": "furry_world:totonite"
   },

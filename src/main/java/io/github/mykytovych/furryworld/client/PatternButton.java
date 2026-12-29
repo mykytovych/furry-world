@@ -3,8 +3,7 @@ package io.github.mykytovych.furryworld.client;
 import io.github.mykytovych.furryworld.item.FursuitPart;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.player.LocalPlayer;
@@ -18,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 class PatternButton extends Button {
     static final int SIZE = 22;
     private static final int ITEM_SIZE = 16;
-    private static final int ITEM_Z = 150;
     private static final int COLOR_LOCKED = 0xA0404040;
 
     private final FursuitPart part;
@@ -47,12 +45,13 @@ class PatternButton extends Button {
     }
 
     @Override
-    public void renderString(GuiGraphics graphics, Font font, int color) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        extractDefaultSprite(graphics);
         int x = getX() + (SIZE - ITEM_SIZE) / 2;
         int y = getY() + (SIZE - ITEM_SIZE) / 2;
-        graphics.renderItem(stack, x, y);
+        graphics.item(stack, x, y);
         if (!unlocked) {
-            graphics.fill(x, y, x + ITEM_SIZE, y + ITEM_SIZE, ITEM_Z + 50, COLOR_LOCKED);
+            graphics.fill(x, y, x + ITEM_SIZE, y + ITEM_SIZE, COLOR_LOCKED);
         }
     }
 }

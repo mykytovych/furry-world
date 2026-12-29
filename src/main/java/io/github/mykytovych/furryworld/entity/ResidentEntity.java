@@ -1,54 +1,67 @@
 package io.github.mykytovych.furryworld.entity;
 
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.constant.DefaultAnimations;
+import com.geckolib.util.GeckoLibUtil;
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
 import io.github.mykytovych.furryworld.entity.ai.PlayTagGoal;
 import io.github.mykytovych.furryworld.entity.ai.RaiseCubGoal;
 import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.Path;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.constant.DefaultAnimations;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** A peaceful settlement resident with a few fur colors. He never despawns and stays near the stand of his settlement. */
-public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> extends PathfinderMob implements GeoEntity, VariantHolder<V> {
+public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> extends PathfinderMob implements GeoEntity, VariantMob<V> {
     private static final String VARIANT_KEY = "Variant";
     private static final String HOME_KEY = "Home";
     private static final int ANIMATION_BLEND_TICKS = 5;
     private static final String GROWTH_KEY = "GrowthTicks";
     private static final int HOME_SEARCH_INTERVAL = 200;
     private static final int TICKS_PER_SECOND = 20;
+    private static final int LOST_CHECK_INTERVAL = 30 * TICKS_PER_SECOND;
+    private static final int LOST_CHECKS = 2;
+    private static final double LOST_DISTANCE = 2.0;
+    /** This far below the stand he is not in a cellar anymore, but in a cave. */
+    private static final int CAVE_DEPTH = 16;
+    private static final int WAY_HOME_ACCURACY = 3;
+    private static final int WAY_HOME_LENGTH = 160;
+    private static final float WAY_HOME_SEARCH_MULTIPLIER = 16.0F;
+    private static final int HOMECOMING_ATTEMPTS = 100;
+    private static final int HOMECOMING_SPREAD = 8;
     /** Usually the game plans only 16 blocks ahead and gives up quickly, so mobs end up behind the wall of a house. */
     private static final int LONG_PATH_LENGTH = 48;
     private static final float LONG_PATH_SEARCH_MULTIPLIER = 8.0F;
@@ -65,10 +78,14 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     /** How long he stays a cub. Only the server knows. */
     private int growthTicks;
     private boolean hasVariant;
+    /** Where he was when he last wondered if he is lost. */
+    @Nullable
+    private BlockPos lastPlace;
+    private int lostChecks;
 
     protected ResidentEntity(EntityType<? extends ResidentEntity<V>> type, Level level) {
         super(type, level);
-        ((GroundPathNavigation) getNavigation()).setCanOpenDoors(true);
+        getNavigation().setCanOpenDoors(true);
     }
 
     @Override
@@ -88,13 +105,21 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (tickCount % HOME_SEARCH_INTERVAL == 1) {
             if (home == null) {
-                Settlements.findContaining((ServerLevel) level(), blockPosition()).ifPresent(this::settleAt);
+                Settlements.findContaining(level, blockPosition()).ifPresent(this::settleAt);
             } else if (!isAwayFromHome()) {
                 stayAtHome();
+            }
+        }
+        if (home != null && !isAwayFromHome() && tickCount % LOST_CHECK_INTERVAL == 0) {
+            // One failed search means little: he may be in the middle of a jump or in a crowd.
+            lostChecks = isLost() ? lostChecks + 1 : 0;
+            if (lostChecks >= LOST_CHECKS) {
+                lostChecks = 0;
+                teleportHome();
             }
         }
         if (isBaby() && --growthTicks <= 0) {
@@ -119,12 +144,12 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     private void setHome(BlockPos home) {
         this.home = home;
         // The settlement has not been measured yet while the world is loading. He learns its real size soon.
-        restrictTo(home, ServerConfig.SETTLEMENT_RADIUS.get());
+        setHomeTo(home, ServerConfig.SETTLEMENT_RADIUS.get());
     }
 
     /** Lets him walk everywhere in his settlement, which may have grown, but not farther. */
     protected void stayAtHome() {
-        restrictTo(home, Settlements.getSize((ServerLevel) level(), home).radius());
+        setHomeTo(home, Settlements.getSize((ServerLevel) level(), home).radius());
     }
 
     public void settleAt(BlockPos stand) {
@@ -167,6 +192,43 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
         Path path = getNavigation().createPath(pos, 1, LONG_PATH_LENGTH);
         getNavigation().resetMaxVisitedNodesMultiplier();
         return path;
+    }
+
+    /** Whether he has fallen into a cave or got stuck somewhere and there is no way back to the stand. */
+    private boolean isLost() {
+        BlockPos place = blockPosition();
+        boolean moved = lastPlace == null || !lastPlace.closerThan(place, LOST_DISTANCE);
+        lastPlace = place;
+        boolean inCave = place.getY() < home.getY() - CAVE_DEPTH && !level().canSeeSky(place);
+        if (moved && !inCave || getTarget() != null) {
+            return false;
+        }
+        getNavigation().setMaxVisitedNodesMultiplier(WAY_HOME_SEARCH_MULTIPLIER);
+        Path path = getNavigation().createPath(home, WAY_HOME_ACCURACY, WAY_HOME_LENGTH);
+        getNavigation().resetMaxVisitedNodesMultiplier();
+        return path == null || !path.canReach();
+    }
+
+    /** He disappears here and appears next to the stand. */
+    protected void teleportHome() {
+        ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 15, 0.3, 0.5, 0.3, 0.02);
+        if (!teleportAround(home, HOMECOMING_SPREAD, HOMECOMING_ATTEMPTS)) {
+            teleportTo(home.getX() + 0.5, home.getY() + 2.0, home.getZ() + 0.5);
+        }
+    }
+
+    protected boolean teleportAround(BlockPos center, int spread, int attempts) {
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            BlockPos pos = center.offset(Mth.nextInt(getRandom(), -spread, spread), Mth.nextInt(getRandom(), -2, 2), Mth.nextInt(getRandom(), -spread, spread));
+            if (pos.distManhattan(center) >= 2 && WalkNodeEvaluator.getPathTypeStatic(this, pos) == PathType.WALKABLE
+                    && level().noCollision(this, getBoundingBox().move(Vec3.atBottomCenterOf(pos).subtract(position())))) {
+                getNavigation().stop();
+                resetFallDistance();
+                teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A resident who left his settlement for a while does not hide in its houses. */
@@ -227,38 +289,43 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType,
             @Nullable SpawnGroupData spawnGroupData) {
         setVariant(Util.getRandom(variants(), level.getRandom()));
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putString(VARIANT_KEY, getVariant().getSerializedName());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString(VARIANT_KEY, getVariant().getSerializedName());
         if (isBaby()) {
-            tag.putInt(GROWTH_KEY, growthTicks);
+            output.putInt(GROWTH_KEY, growthTicks);
         }
-        if (home != null) {
-            tag.put(HOME_KEY, NbtUtils.writeBlockPos(home));
-        }
+        output.storeNullable(HOME_KEY, BlockPos.CODEC, home);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        NbtUtils.readBlockPos(tag, HOME_KEY).ifPresent(this::setHome);
-        if (tag.contains(GROWTH_KEY)) {
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read(HOME_KEY, BlockPos.CODEC).ifPresent(this::setHome);
+        input.getInt(GROWTH_KEY).ifPresent(ticks -> {
             setBaby(true);
-            growthTicks = tag.getInt(GROWTH_KEY);
-        }
-        String name = tag.getString(VARIANT_KEY);
+            growthTicks = ticks;
+        });
+        String name = input.getStringOr(VARIANT_KEY, "");
         for (V variant : variants()) {
             if (variant.getSerializedName().equals(name)) {
                 setVariant(variant);
             }
         }
+    }
+
+    /** The game stops mobs from walking around when players are farther than 32 blocks, but life in a settlement goes on. */
+    @Override
+    public void checkDespawn() {
+        super.checkDespawn();
+        noActionTime = 0;
     }
 
     @Override
@@ -268,7 +335,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "movement", ANIMATION_BLEND_TICKS,
+        controllers.add(new AnimationController<>("movement", ANIMATION_BLEND_TICKS,
                 state -> state.setAndContinue(state.isMoving() ? movingAnimation() : DefaultAnimations.IDLE)));
     }
 

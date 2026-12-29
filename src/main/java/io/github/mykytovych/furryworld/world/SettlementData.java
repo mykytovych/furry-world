@@ -1,5 +1,6 @@
 package io.github.mykytovych.furryworld.world;
 
+import io.github.mykytovych.furryworld.FurryWorld;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,18 +9,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 /** What every settlement of a dimension remembers about players, residents and raids. Settlements are identified by the main block of their stand. */
 final class SettlementData extends SavedData {
-    private static final String FILE_NAME = "furry_world_settlements";
+    private static final SavedDataType<SettlementData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "settlements"), SettlementData::new,
+            CompoundTag.CODEC.xmap(SettlementData::load, SettlementData::save));
 
     private final Map<BlockPos, Map<UUID, PlayerRecord>> settlements = new HashMap<>();
     /** Living residents of each settlement. An empty set means that all of them are gone, a missing one that nobody has checked yet. */
@@ -37,55 +40,55 @@ final class SettlementData extends SavedData {
     }
 
     static SettlementData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new Factory<>(SettlementData::new, SettlementData::load), FILE_NAME);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     PlayerRecord getRecord(BlockPos stand, UUID player) {
         return settlements.computeIfAbsent(stand.immutable(), pos -> new HashMap<>()).computeIfAbsent(player, id -> new PlayerRecord());
     }
 
-    private static SettlementData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static SettlementData load(CompoundTag tag) {
         SettlementData data = new SettlementData();
-        for (Tag element : tag.getList("Players", Tag.TAG_COMPOUND)) {
+        for (Tag element : tag.getListOrEmpty("Players")) {
             CompoundTag entry = (CompoundTag) element;
-            PlayerRecord playerRecord = data.getRecord(BlockPos.of(entry.getLong("Stand")), entry.getUUID("Player"));
-            playerRecord.reputation = entry.getInt("Reputation");
-            playerRecord.day = entry.getLong("Day");
-            playerRecord.completedRequests = entry.getInt("CompletedRequests");
-            SettlementGift.CODEC.listOf().parse(NbtOps.INSTANCE, entry.get("Gifts")).result().ifPresent(playerRecord.gifts::addAll);
+            PlayerRecord playerRecord = data.getRecord(BlockPos.of(entry.getLongOr("Stand", 0L)), entry.read("Player", UUIDUtil.CODEC).orElseThrow());
+            playerRecord.reputation = entry.getIntOr("Reputation", 0);
+            playerRecord.day = entry.getLongOr("Day", 0L);
+            playerRecord.completedRequests = entry.getIntOr("CompletedRequests", 0);
+            entry.read("Gifts", SettlementGift.CODEC.listOf()).ifPresent(playerRecord.gifts::addAll);
         }
-        for (Tag element : tag.getList("Residents", Tag.TAG_COMPOUND)) {
+        for (Tag element : tag.getListOrEmpty("Residents")) {
             CompoundTag entry = (CompoundTag) element;
             Set<UUID> ids = new HashSet<>();
-            entry.getList("Ids", Tag.TAG_INT_ARRAY).forEach(id -> ids.add(NbtUtils.loadUUID(id)));
-            data.residents.put(BlockPos.of(entry.getLong("Stand")), ids);
+            entry.read("Ids", UUIDUtil.CODEC_SET).ifPresent(ids::addAll);
+            data.residents.put(BlockPos.of(entry.getLongOr("Stand", 0L)), ids);
         }
-        for (Tag element : tag.getList("Raids", Tag.TAG_COMPOUND)) {
+        for (Tag element : tag.getListOrEmpty("Raids")) {
             SettlementRaid raid = SettlementRaid.load((CompoundTag) element);
             data.raids.put(raid.stand, raid);
         }
-        for (Tag element : tag.getList("RaidDays", Tag.TAG_COMPOUND)) {
+        for (Tag element : tag.getListOrEmpty("RaidDays")) {
             CompoundTag entry = (CompoundTag) element;
-            data.raidDays.put(BlockPos.of(entry.getLong("Stand")), entry.getLong("Day"));
+            data.raidDays.put(BlockPos.of(entry.getLongOr("Stand", 0L)), entry.getLongOr("Day", 0L));
         }
-        for (Tag element : tag.getList("Births", Tag.TAG_COMPOUND)) {
+        for (Tag element : tag.getListOrEmpty("Births")) {
             CompoundTag entry = (CompoundTag) element;
-            data.birthTimes.put(BlockPos.of(entry.getLong("Stand")), entry.getLong("Time"));
+            data.birthTimes.put(BlockPos.of(entry.getLongOr("Stand", 0L)), entry.getLongOr("Time", 0L));
         }
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         ListTag players = new ListTag();
         settlements.forEach((stand, records) -> records.forEach((player, playerRecord) -> {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Stand", stand.asLong());
-            entry.putUUID("Player", player);
+            entry.store("Player", UUIDUtil.CODEC, player);
             entry.putInt("Reputation", playerRecord.reputation);
             entry.putLong("Day", playerRecord.day);
             entry.putInt("CompletedRequests", playerRecord.completedRequests);
-            entry.put("Gifts", SettlementGift.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.copyOf(playerRecord.gifts)).getOrThrow());
+            entry.store("Gifts", SettlementGift.CODEC.listOf(), List.copyOf(playerRecord.gifts));
             players.add(entry);
         }));
         tag.put("Players", players);
@@ -94,9 +97,7 @@ final class SettlementData extends SavedData {
         residents.forEach((stand, ids) -> {
             CompoundTag entry = new CompoundTag();
             entry.putLong("Stand", stand.asLong());
-            ListTag idTags = new ListTag();
-            ids.forEach(id -> idTags.add(NbtUtils.createUUID(id)));
-            entry.put("Ids", idTags);
+            entry.store("Ids", UUIDUtil.CODEC_SET, ids);
             settledResidents.add(entry);
         });
         tag.put("Residents", settledResidents);

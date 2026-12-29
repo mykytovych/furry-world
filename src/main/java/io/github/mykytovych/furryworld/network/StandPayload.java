@@ -12,7 +12,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 /**
@@ -22,7 +22,7 @@ import net.minecraft.world.item.Item;
  * @param day  the game day of the requests
  */
 public record StandPayload(BlockPos stand, boolean open, long day, int reputation, Population population, List<Request> requests) implements CustomPacketPayload {
-    public static final Type<StandPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "stand"));
+    public static final Type<StandPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "stand"));
     public static final StreamCodec<RegistryFriendlyByteBuf, StandPayload> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, StandPayload::stand,
             ByteBufCodecs.BOOL, StandPayload::open,

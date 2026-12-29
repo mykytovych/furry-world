@@ -24,25 +24,25 @@ final class SettlementGrowth {
         if (event.getEntity() instanceof ServerPlayer player && event.getPlacedBlock().getBlock() instanceof BedBlock) {
             BlockPos head = event.getPos().relative(event.getPlacedBlock().getValue(BedBlock.FACING));
             // The game indexes the bed in a task of its own, which it adds after this event. So the first task only gets in line behind it.
-            runLater(player.server, () -> runLater(player.server, () -> describeBed(player, head)));
+            runLater(player.level().getServer(), () -> runLater(player.level().getServer(), () -> describeBed(player, head)));
         }
     }
 
     private static void runLater(MinecraftServer server, Runnable action) {
-        server.tell(new TickTask(server.getTickCount(), action));
+        server.schedule(new TickTask(server.getTickCount(), action));
     }
 
     private static void describeBed(ServerPlayer player, BlockPos bed) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         BlockPos stand = Settlements.findContaining(level, bed).orElse(null);
         if (stand == null || !Settlements.isInhabited(level, stand)) {
             return;
         }
         if (SettlementSize.isUnderRoof(level, bed)) {
             int beds = Settlements.measureNow(level, stand).beds().size();
-            player.displayClientMessage(Component.translatable("message.furry_world.bed.added", beds, Settlements.countResidents(level, stand)), true);
+            player.sendOverlayMessage(Component.translatable("message.furry_world.bed.added", beds, Settlements.countResidents(level, stand)));
         } else {
-            player.displayClientMessage(Component.translatable("message.furry_world.bed.no_roof"), true);
+            player.sendOverlayMessage(Component.translatable("message.furry_world.bed.no_roof"));
         }
     }
 }

@@ -6,7 +6,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.BossEvent;
@@ -20,7 +19,7 @@ final class SettlementRaid {
     /** Players who fought in this raid. */
     final Set<UUID> defenders = new HashSet<>();
     final long startTime;
-    final ServerBossEvent bossBar = new ServerBossEvent(Component.translatable("raid.furry_world.title"),
+    final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("raid.furry_world.title"),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     SettlementRaid(BlockPos stand, int packSize, long startTime) {
@@ -30,9 +29,9 @@ final class SettlementRaid {
     }
 
     static SettlementRaid load(CompoundTag tag) {
-        SettlementRaid raid = new SettlementRaid(BlockPos.of(tag.getLong("Stand")), tag.getInt("PackSize"), tag.getLong("StartTime"));
-        UUIDUtil.CODEC_SET.parse(NbtOps.INSTANCE, tag.get("Wolves")).ifSuccess(raid.wolves::addAll);
-        UUIDUtil.CODEC_SET.parse(NbtOps.INSTANCE, tag.get("Defenders")).ifSuccess(raid.defenders::addAll);
+        SettlementRaid raid = new SettlementRaid(BlockPos.of(tag.getLongOr("Stand", 0L)), tag.getIntOr("PackSize", 1), tag.getLongOr("StartTime", 0L));
+        tag.read("Wolves", UUIDUtil.CODEC_SET).ifPresent(raid.wolves::addAll);
+        tag.read("Defenders", UUIDUtil.CODEC_SET).ifPresent(raid.defenders::addAll);
         return raid;
     }
 
@@ -41,8 +40,8 @@ final class SettlementRaid {
         tag.putLong("Stand", stand.asLong());
         tag.putInt("PackSize", packSize);
         tag.putLong("StartTime", startTime);
-        tag.put("Wolves", UUIDUtil.CODEC_SET.encodeStart(NbtOps.INSTANCE, wolves).getOrThrow());
-        tag.put("Defenders", UUIDUtil.CODEC_SET.encodeStart(NbtOps.INSTANCE, defenders).getOrThrow());
+        tag.store("Wolves", UUIDUtil.CODEC_SET, wolves);
+        tag.store("Defenders", UUIDUtil.CODEC_SET, defenders);
         return tag;
     }
 }

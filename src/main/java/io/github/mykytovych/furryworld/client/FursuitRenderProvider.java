@@ -1,25 +1,23 @@
 package io.github.mykytovych.furryworld.client;
 
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.model.DefaultedGeoModel;
+import com.geckolib.renderer.GeoArmorRenderer;
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.item.FursuitItem;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.model.DefaultedGeoModel;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import org.jspecify.annotations.Nullable;
 
 /** All parts of a fursuit share one model. */
 public class FursuitRenderProvider implements GeoRenderProvider {
     @Nullable
-    private GeoArmorRenderer<FursuitItem> renderer;
+    private GeoArmorRenderer<FursuitItem, HumanoidRenderState> renderer;
 
     @Override
-    public <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T entity, ItemStack stack,
-            @Nullable EquipmentSlot slot, @Nullable HumanoidModel<T> original) {
+    public GeoArmorRenderer<?, ?> getGeoArmorRenderer(ItemStack stack, EquipmentSlot slot) {
         if (renderer == null) {
             renderer = new GeoArmorRenderer<>(new FursuitModel());
         }
@@ -28,7 +26,7 @@ public class FursuitRenderProvider implements GeoRenderProvider {
 
     private static class FursuitModel extends DefaultedGeoModel<FursuitItem> {
         FursuitModel() {
-            super(ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "fursuit"));
+            super(Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "fursuit"));
         }
 
         @Override

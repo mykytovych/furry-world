@@ -10,11 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.Goal;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** When his settlement has a free bed, he meets another adult by day, and a cub appears. */
 public class RaiseCubGoal extends Goal {
@@ -47,7 +47,7 @@ public class RaiseCubGoal extends Goal {
         }
         nextCheckTick = resident.tickCount + CHECK_INTERVAL + resident.getRandom().nextInt(CHECK_INTERVAL);
         ServerLevel level = (ServerLevel) resident.level();
-        if (!isFree(resident) || !level.isDay() || !Settlements.isReadyForCub(level, resident.getHome())) {
+        if (!isFree(resident) || !level.isBrightOutside() || !Settlements.isReadyForCub(level, resident.getHome())) {
             return false;
         }
         partner = level.getEntitiesOfClass(ResidentEntity.class, resident.getBoundingBox().inflate(SEARCH_RADIUS), this::isPartner).stream()
@@ -123,19 +123,19 @@ public class RaiseCubGoal extends Goal {
 
     /** Who the cub will be does not depend on his parents. Returns false if the config allows nobody. */
     public static boolean bearCub(ServerLevel level, BlockPos pos, BlockPos stand) {
-        EntityType<? extends ResidentEntity<?>> type = SimpleWeightedRandomList.<EntityType<? extends ResidentEntity<?>>>builder()
+        EntityType<? extends ResidentEntity<?>> type = WeightedList.<EntityType<? extends ResidentEntity<?>>>builder()
                 .add(ModEntities.FOX.get(), ServerConfig.CUB_FOX_WEIGHT.get())
                 .add(ModEntities.DOG.get(), ServerConfig.CUB_DOG_WEIGHT.get())
                 .add(ModEntities.BEAR.get(), ServerConfig.CUB_BEAR_WEIGHT.get())
                 .add(ModEntities.MOLE.get(), ServerConfig.CUB_MOLE_WEIGHT.get())
                 .add(ModEntities.BEAVER.get(), ServerConfig.CUB_BEAVER_WEIGHT.get())
-                .build().getRandomValue(level.getRandom()).orElse(null);
-        ResidentEntity<?> cub = type == null ? null : type.create(level);
+                .build().getRandom(level.getRandom()).orElse(null);
+        ResidentEntity<?> cub = type == null ? null : type.create(level, EntitySpawnReason.BREEDING);
         if (cub == null) {
             return false;
         }
-        cub.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
-        cub.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.BREEDING, null);
+        cub.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+        cub.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.BREEDING, null);
         cub.setBaby(true);
         cub.settleAt(stand);
         level.addFreshEntityWithPassengers(cub);

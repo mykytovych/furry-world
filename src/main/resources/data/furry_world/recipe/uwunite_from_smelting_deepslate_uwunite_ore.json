@@ -2,9 +2,7 @@
   "type": "minecraft:smelting",
   "category": "misc",
   "group": "uwunite",
-  "ingredient": {
-    "item": "furry_world:deepslate_uwunite_ore"
-  },
+  "ingredient": "furry_world:deepslate_uwunite_ore",
   "result": {
     "id": "furry_world:uwunite"
   },

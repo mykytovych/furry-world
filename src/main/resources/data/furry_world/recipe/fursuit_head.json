@@ -6,18 +6,11 @@
     "WPW"
   ],
   "key": {
-    "O": {
-      "item": "furry_world:owonite"
-    },
-    "P": {
-      "item": "furry_world:fursuit_head_pattern"
-    },
-    "W": {
-      "tag": "minecraft:wool"
-    }
+    "O": "furry_world:owonite",
+    "P": "furry_world:fursuit_head_pattern",
+    "W": "#minecraft:wool"
   },
   "result": {
-    "id": "furry_world:fursuit_head",
-    "count": 1
+    "id": "furry_world:fursuit_head"
   }
 }

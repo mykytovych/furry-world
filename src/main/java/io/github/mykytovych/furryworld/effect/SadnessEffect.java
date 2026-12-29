@@ -3,7 +3,7 @@ package io.github.mykytovych.furryworld.effect;
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -17,7 +17,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * Vanilla effects keep these numbers from registration, when the config is not loaded yet, so this one adds them itself.
  */
 public class SadnessEffect extends MobEffect {
-    private static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "effect.sadness");
+    private static final Identifier MODIFIER_ID = Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "effect.sadness");
     private static final int COLOR = 0x2BCB9F;
 
     public SadnessEffect() {

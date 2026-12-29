@@ -2,7 +2,6 @@ package io.github.mykytovych.furryworld;
 
 import com.mojang.logging.LogUtils;
 import io.github.mykytovych.furryworld.network.ModPayloads;
-import io.github.mykytovych.furryworld.registry.ModArmorMaterials;
 import io.github.mykytovych.furryworld.registry.ModAttachments;
 import io.github.mykytovych.furryworld.registry.ModBiomeModifiers;
 import io.github.mykytovych.furryworld.registry.ModBlocks;
@@ -18,7 +17,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import org.slf4j.Logger;
 
 @Mod(FurryWorld.MOD_ID)
@@ -30,7 +29,6 @@ public final class FurryWorld {
         ModBlocks.BLOCKS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEffects.EFFECTS.register(modEventBus);
-        ModArmorMaterials.MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModPlacementModifiers.TYPES.register(modEventBus);
@@ -41,9 +39,9 @@ public final class FurryWorld {
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
         modEventBus.addListener(ModPayloads::register);
-        modEventBus.addListener((DataPackRegistryEvent.NewRegistry event) ->
-                event.dataPackRegistry(SettlementRequest.REGISTRY_KEY, SettlementRequest.CODEC));
+        modEventBus.addListener((NewDatapackRegistryEvent event) ->
+                event.worldRegistry(SettlementRequest.REGISTRY_KEY, SettlementRequest.CODEC));
 
-        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 }

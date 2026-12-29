@@ -2,9 +2,7 @@
   "type": "minecraft:smelting",
   "category": "misc",
   "group": "owonite",
-  "ingredient": {
-    "item": "furry_world:deepslate_owonite_ore"
-  },
+  "ingredient": "furry_world:deepslate_owonite_ore",
   "result": {
     "id": "furry_world:owonite"
   },

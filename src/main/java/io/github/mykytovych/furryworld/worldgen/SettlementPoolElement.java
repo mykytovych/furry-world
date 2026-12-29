@@ -8,7 +8,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.CornerConstraint;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
@@ -28,12 +29,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /** A vanilla single piece in the style of its settlement that can also tell whether a block in the world is its own. */
 public class SettlementPoolElement extends SinglePoolElement {
     public static final MapCodec<SettlementPoolElement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec()
+            templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec(), cornerConstraintCodec()
     ).apply(instance, SettlementPoolElement::new));
 
-    protected SettlementPoolElement(Either<ResourceLocation, StructureTemplate> template, Holder<StructureProcessorList> processors,
-            StructureTemplatePool.Projection projection, Optional<LiquidSettings> overrideLiquidSettings) {
-        super(template, processors, projection, overrideLiquidSettings);
+    protected SettlementPoolElement(Either<Identifier, StructureTemplate> template, Holder<StructureProcessorList> processors,
+            StructureTemplatePool.Projection projection, Optional<LiquidSettings> overrideLiquidSettings,
+            Optional<CornerConstraint> cornerConstraint) {
+        super(template, processors, projection, overrideLiquidSettings, cornerConstraint);
     }
 
     /** The game calls this with the middle of the settlement as the last position, the same for all of its pieces. */
@@ -46,7 +48,7 @@ public class SettlementPoolElement extends SinglePoolElement {
     }
 
     private StructureTemplate getTemplate(StructureTemplateManager templates) {
-        return template.map(templates::getOrCreate, loaded -> loaded);
+        return template.map(templates::getOrEmpty, loaded -> loaded);
     }
 
     /** Works only for rigid pieces: the others follow the ground, and their blocks are not where the file says. */

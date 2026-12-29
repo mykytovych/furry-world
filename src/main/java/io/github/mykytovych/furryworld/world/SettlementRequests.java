@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -18,9 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The daily requests on a settlement stand. All players have their own ones, and they change each game day. */
@@ -37,7 +37,7 @@ public final class SettlementRequests {
 
     /** Takes the requested items from the player, if there are enough, and adds reputation. */
     public static void complete(ServerPlayer player, BlockPos stand, long day, int index) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (!canUse(player, stand)) {
             return;
         }
@@ -45,7 +45,7 @@ public final class SettlementRequests {
         if (day == Settlements.today(level) && index >= 0 && index < requests.size()) {
             StandPayload.Request request = requests.get(index);
             if (!request.completed() && player.getInventory().countItem(request.item().value()) >= request.count()) {
-                player.getInventory().clearOrCountMatchingItems(stack -> stack.is(request.item()), request.count(),
+                player.getInventory().clearOrCountMatchingItems(stack -> stack.is(request.item()), false, request.count(),
                         player.inventoryMenu.getCraftSlots());
                 Settlements.getRecordOfToday(level, stand, player.getUUID()).completedRequests |= 1 << index;
                 Settlements.changeReputation(player, stand, ServerConfig.REPUTATION_REQUEST.get());
@@ -57,23 +57,23 @@ public final class SettlementRequests {
 
     /** Gives the player a fursuit pattern, if the settlement trusts them enough and they do not carry one already. */
     public static void takePattern(ServerPlayer player, BlockPos stand, FursuitPart part) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (!canUse(player, stand)) {
             return;
         }
         ItemStack pattern = new ItemStack(part.pattern());
         if (Settlements.isInhabited(level, stand) && !player.getInventory().contains(pattern)
                 && ReputationLevel.of(Settlements.getReputation(level, stand, player.getUUID())).compareTo(part.level()) >= 0) {
-            ItemHandlerHelper.giveItemToPlayer(player, pattern);
+            player.getInventory().placeItemBackInInventory(pattern, Prediction.SERVER_ONLY);
         }
         sendStand(player, stand, false);
     }
 
     /** Takes all stolen sacks in the stack and adds reputation for each. It does not matter which settlement they come from. */
     public static void returnStolen(ServerPlayer player, BlockPos stand, ItemStack sacks) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (!Settlements.isInhabited(level, stand)) {
-            player.displayClientMessage(Component.translatable("gui.furry_world.stand.abandoned"), true);
+            player.sendOverlayMessage(Component.translatable("gui.furry_world.stand.abandoned"));
             return;
         }
         int count = sacks.getCount();
@@ -84,11 +84,11 @@ public final class SettlementRequests {
 
     private static boolean canUse(ServerPlayer player, BlockPos stand) {
         return stand.closerToCenterThan(player.position(), MAX_DISTANCE)
-                && player.serverLevel().getPoiManager().existsAtPosition(ModPoiTypes.SETTLEMENT_STAND.getKey(), stand);
+                && player.level().getPoiManager().existsAtPosition(ModPoiTypes.SETTLEMENT_STAND.key(), stand);
     }
 
     private static void sendStand(ServerPlayer player, BlockPos stand, boolean open) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         StandPayload.Population population = new StandPayload.Population(Settlements.isInhabited(level, stand),
                 Settlements.countResidents(level, stand), Settlements.measureNow(level, stand).beds().size());
         PacketDistributor.sendToPlayer(player, new StandPayload(stand, open, Settlements.today(level),
@@ -102,8 +102,8 @@ public final class SettlementRequests {
         }
         PlayerRecord playerRecord = Settlements.getRecordOfToday(level, stand, player);
         List<Holder.Reference<SettlementRequest>> candidates = new ArrayList<>(
-                level.registryAccess().registryOrThrow(SettlementRequest.REGISTRY_KEY).holders().toList());
-        candidates.sort(Comparator.comparing(candidate -> candidate.key().location()));
+                level.registryAccess().lookupOrThrow(SettlementRequest.REGISTRY_KEY).listElements().toList());
+        candidates.sort(Comparator.comparing(candidate -> candidate.key().identifier()));
         RandomSource random = RandomSource.create(
                 Mth.murmurHash3Mixer(stand.hashCode()) * 31L + player.hashCode() * 17L + playerRecord.day * 341873128712L);
         Util.shuffle(candidates, random);

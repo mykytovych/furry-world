@@ -6,9 +6,9 @@ import io.github.mykytovych.furryworld.registry.ModBiomeModifiers;
 import io.github.mykytovych.furryworld.registry.ModEntities;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
@@ -19,7 +19,7 @@ public record WolfSpawnsBiomeModifier(HolderSet<Biome> biomes) implements BiomeM
             Biome.LIST_CODEC.fieldOf("biomes").xmap(WolfSpawnsBiomeModifier::new, WolfSpawnsBiomeModifier::biomes);
 
     @Override
-    public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+    public void modify(RegistryAccess registries, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         int weight = ServerConfig.WOLF_SPAWN_WEIGHT.get();
         // Peaceful places such as mushroom fields stay free of wolves.
         if (phase != Phase.ADD || weight == 0 || !biomes.contains(biome) || biome.is(Tags.Biomes.NO_DEFAULT_MONSTERS)) {
@@ -28,8 +28,7 @@ public record WolfSpawnsBiomeModifier(HolderSet<Biome> biomes) implements BiomeM
         int first = ServerConfig.WOLF_MIN_PACK_SIZE.get();
         int second = ServerConfig.WOLF_MAX_PACK_SIZE.get();
         EntityType<?> wolf = ModEntities.WOLF.get();
-        builder.getMobSpawnSettings().addSpawn(wolf.getCategory(),
-                new MobSpawnSettings.SpawnerData(wolf, weight, Math.min(first, second), Math.max(first, second)));
+        builder.getMobSpawnSettings().addSpawn(wolf, weight, Math.min(first, second), Math.max(first, second));
     }
 
     @Override

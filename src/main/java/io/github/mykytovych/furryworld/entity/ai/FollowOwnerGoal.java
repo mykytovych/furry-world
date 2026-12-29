@@ -4,7 +4,7 @@ import io.github.mykytovych.furryworld.entity.FoxEntity;
 import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** Keeps a companion close to his player. He comes closer when he has something to hand over. */
 public class FollowOwnerGoal extends Goal {

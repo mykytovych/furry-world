@@ -2,21 +2,21 @@ package io.github.mykytovych.furryworld.item;
 
 import io.github.mykytovych.furryworld.registry.ModItems;
 import io.github.mykytovych.furryworld.world.ReputationLevel;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorType;
 
 /** The four parts of a fursuit, in the order in which settlements share their patterns. */
 public enum FursuitPart {
-    PAWS("paws", ArmorItem.Type.BOOTS, ReputationLevel.ACQUAINTANCE),
-    LEGS("legs", ArmorItem.Type.LEGGINGS, ReputationLevel.FRIEND),
-    BODY("body", ArmorItem.Type.CHESTPLATE, ReputationLevel.FRIEND),
-    HEAD("head", ArmorItem.Type.HELMET, ReputationLevel.FAMILY);
+    PAWS("paws", ArmorType.BOOTS, ReputationLevel.ACQUAINTANCE),
+    LEGS("legs", ArmorType.LEGGINGS, ReputationLevel.FRIEND),
+    BODY("body", ArmorType.CHESTPLATE, ReputationLevel.FRIEND),
+    HEAD("head", ArmorType.HELMET, ReputationLevel.FAMILY);
 
     private final String name;
-    private final ArmorItem.Type armorType;
+    private final ArmorType armorType;
     private final ReputationLevel level;
 
-    FursuitPart(String name, ArmorItem.Type armorType, ReputationLevel level) {
+    FursuitPart(String name, ArmorType armorType, ReputationLevel level) {
         this.name = name;
         this.armorType = armorType;
         this.level = level;
@@ -26,7 +26,7 @@ public enum FursuitPart {
         return "fursuit_" + name;
     }
 
-    public ArmorItem.Type armorType() {
+    public ArmorType armorType() {
         return armorType;
     }
 

@@ -10,7 +10,7 @@ import java.util.UUID;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** A companion picks up items that lie around his player. He does not touch things that players threw away. */
 public class CollectLootGoal extends Goal {

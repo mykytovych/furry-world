@@ -3,18 +3,21 @@ package io.github.mykytovych.furryworld.worldgen;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.mykytovych.furryworld.ServerConfig;
-import io.github.mykytovych.furryworld.registry.ModStructures;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 /** The vanilla random spread, but the distances between settlements come from the config. */
 public class SettlementPlacement extends RandomSpreadStructurePlacement {
     public static final MapCodec<SettlementPlacement> CODEC = RecordCodecBuilder.mapCodec(
             instance -> placementCodec(instance).apply(instance, SettlementPlacement::new));
+
+    /** The game wants the codec of the vanilla class here. */
+    @SuppressWarnings("unchecked")
+    private static final MapCodec<RandomSpreadStructurePlacement> ERASED_CODEC =
+            (MapCodec<RandomSpreadStructurePlacement>) (MapCodec<? extends RandomSpreadStructurePlacement>) CODEC;
 
     public SettlementPlacement(Vec3i locateOffset, FrequencyReductionMethod frequencyReductionMethod, float frequency, int salt,
             Optional<ExclusionZone> exclusionZone) {
@@ -39,7 +42,7 @@ public class SettlementPlacement extends RandomSpreadStructurePlacement {
     }
 
     @Override
-    public StructurePlacementType<?> type() {
-        return ModStructures.SETTLEMENT_PLACEMENT.get();
+    public MapCodec<RandomSpreadStructurePlacement> codec() {
+        return ERASED_CODEC;
     }
 }

@@ -1,34 +1,32 @@
 package io.github.mykytovych.furryworld.item;
 
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.constant.DefaultAnimations;
+import com.geckolib.util.GeckoLibUtil;
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.client.FursuitRenderProvider;
 import io.github.mykytovych.furryworld.registry.ModArmorMaterials;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.constant.DefaultAnimations;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /** A part of a fursuit. What it does besides protection is in {@link FursuitBonuses}. */
-public class FursuitItem extends ArmorItem implements GeoItem {
-    /** The same as iron armor. */
-    private static final int DURABILITY_FACTOR = 15;
+public class FursuitItem extends Item implements GeoItem {
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final FursuitPart part;
 
     public FursuitItem(FursuitPart part, Properties properties) {
-        super(ModArmorMaterials.FURSUIT, part.armorType(), properties.durability(part.armorType().getDurability(DURABILITY_FACTOR)));
+        super(properties.humanoidArmor(ModArmorMaterials.FURSUIT, part.armorType()));
         this.part = part;
     }
 
@@ -51,13 +49,13 @@ public class FursuitItem extends ArmorItem implements GeoItem {
 
     /** The other bonuses are attributes, and the game lists them itself. */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         if (part == FursuitPart.HEAD && ServerConfig.SPEC.isLoaded() && ServerConfig.FURSUIT_NIGHT_VISION.get()) {
-            tooltip.add(Component.translatable("tooltip.furry_world.fursuit.night_vision").withStyle(ChatFormatting.BLUE));
+            tooltip.accept(Component.translatable("tooltip.furry_world.fursuit.night_vision").withStyle(ChatFormatting.BLUE));
         } else if (part == FursuitPart.PAWS) {
-            tooltip.add(Component.translatable("tooltip.furry_world.fursuit.quiet_steps").withStyle(ChatFormatting.BLUE));
+            tooltip.accept(Component.translatable("tooltip.furry_world.fursuit.quiet_steps").withStyle(ChatFormatting.BLUE));
         }
-        tooltip.add(Component.translatable("tooltip.furry_world.fursuit.full_suit").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.furry_world.fursuit.full_suit").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -67,7 +65,7 @@ public class FursuitItem extends ArmorItem implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "idle", state -> state.setAndContinue(DefaultAnimations.IDLE)));
+        controllers.add(new AnimationController<>("idle", state -> state.setAndContinue(DefaultAnimations.IDLE)));
     }
 
     @Override

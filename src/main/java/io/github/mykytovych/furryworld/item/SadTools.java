@@ -79,7 +79,7 @@ public final class SadTools {
     @SubscribeEvent
     static void sadden(LivingDamageEvent.Post event) {
         int duration = ServerConfig.SADNESS_DURATION.get() * TICKS_PER_SECOND;
-        if (duration > 0 && event.getNewDamage() > 0.0F && event.getSource().getDirectEntity() instanceof LivingEntity attacker
+        if (duration > 0 && event.getHealthDamage() > 0.0F && event.getSource().getDirectEntity() instanceof LivingEntity attacker
                 && attacker.getMainHandItem().is(ModTags.SAD_TOOLS)) {
             event.getEntity().addEffect(new MobEffectInstance(ModEffects.SADNESS, duration), attacker);
         }

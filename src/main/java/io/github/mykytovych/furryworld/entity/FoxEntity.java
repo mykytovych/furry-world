@@ -1,6 +1,5 @@
 package io.github.mykytovych.furryworld.entity;
 
-import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.CollectLootGoal;
 import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.FollowOwnerGoal;
@@ -10,8 +9,7 @@ import io.github.mykytovych.furryworld.world.ReputationLevel;
 import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -37,9 +34,9 @@ import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An unemployed settlement resident. He wanders around and hides in houses at night. A friend of the settlement can take him
@@ -54,8 +51,6 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
     private static final int OWNER_CHECK_INTERVAL = 20;
     private static final int TELEPORT_ATTEMPTS = 20;
     private static final int TELEPORT_SPREAD = 4;
-    private static final int HOMECOMING_ATTEMPTS = 100;
-    private static final int HOMECOMING_SPREAD = 8;
     private static final EntityDataAccessor<Boolean> COMPANION =
             SynchedEntityData.defineId(FoxEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -124,9 +119,9 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         }
         if (player instanceof ServerPlayer serverPlayer) {
             getLookControl().setLookAt(player);
-            serverPlayer.displayClientMessage(isBaby() ? Component.translatable("message.furry_world.cub") : talkTo(serverPlayer), true);
+            serverPlayer.sendOverlayMessage(isBaby() ? Component.translatable("message.furry_world.cub") : talkTo(serverPlayer));
         }
-        return InteractionResult.sidedSuccess(level().isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     /** Does what the player asks for and returns the answer. */
@@ -152,7 +147,7 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         owner = player.getUUID();
         waiting = false;
         entityData.set(COMPANION, true);
-        clearRestriction();
+        clearHome();
         player.setData(ModAttachments.COMPANION, getUUID());
         playSound(SoundEvents.FOX_AMBIENT);
         return Component.translatable("message.furry_world.companion.joined");
@@ -164,8 +159,8 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (owner == null) {
             return;
         }
@@ -175,7 +170,7 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
                 return;
             }
             if (!isTrusted(player)) {
-                player.displayClientMessage(Component.translatable("message.furry_world.companion.left"), true);
+                player.sendOverlayMessage(Component.translatable("message.furry_world.companion.left"));
                 goHome();
                 return;
             }
@@ -205,12 +200,13 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
     }
 
     public void collect(ItemEntity item) {
-        InventoryCarrier.pickUpItem(this, this, item);
+        InventoryCarrier.pickUpItem((ServerLevel) level(), this, this, item);
     }
 
     /** Leaves the player and returns to the settlement. If it is far away, he disappears here and appears there. */
     private void goHome() {
-        bag.removeAllItems().forEach(this::spawnAtLocation);
+        ServerLevel level = (ServerLevel) level();
+        bag.removeAllItems().forEach(stack -> spawnAtLocation(level, stack));
         owner = null;
         waiting = false;
         entityData.set(COMPANION, false);
@@ -220,11 +216,8 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
             return;
         }
         stayAtHome();
-        if (!isWithinRestriction()) {
-            ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 15, 0.3, 0.5, 0.3, 0.02);
-            if (!teleportAround(home, HOMECOMING_SPREAD, HOMECOMING_ATTEMPTS)) {
-                teleportTo(home.getX() + 0.5, home.getY() + 2.0, home.getZ() + 0.5);
-            }
+        if (!isWithinHome()) {
+            teleportHome();
         }
     }
 
@@ -232,24 +225,10 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         teleportAround(pos, TELEPORT_SPREAD, TELEPORT_ATTEMPTS);
     }
 
-    private boolean teleportAround(BlockPos center, int spread, int attempts) {
-        for (int attempt = 0; attempt < attempts; attempt++) {
-            BlockPos pos = center.offset(Mth.nextInt(getRandom(), -spread, spread), Mth.nextInt(getRandom(), -2, 2), Mth.nextInt(getRandom(), -spread, spread));
-            if (pos.distManhattan(center) >= 2 && WalkNodeEvaluator.getPathTypeStatic(this, pos) == PathType.WALKABLE
-                    && level().noCollision(this, getBoundingBox().move(pos.getBottomCenter().subtract(position())))) {
-                getNavigation().stop();
-                resetFallDistance();
-                teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** The player cannot hurt his own companion, for example with a wide sword swing. */
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return owner != null && source.getEntity() != null && source.getEntity().getUUID().equals(owner) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return owner != null && source.getEntity() != null && source.getEntity().getUUID().equals(owner) || super.isInvulnerableTo(level, source);
     }
 
     /** A companion does not die from monsters or accidents: he drops his bag and flees home to recover. */
@@ -260,7 +239,7 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
             return;
         }
         if (level().getServer().getPlayerList().getPlayer(owner) instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.furry_world.companion.fled"), true);
+            player.sendOverlayMessage(Component.translatable("message.furry_world.companion.fled"));
         }
         removeAllEffects();
         clearFire();
@@ -269,9 +248,9 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
-        bag.removeAllItems().forEach(this::spawnAtLocation);
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
+        bag.removeAllItems().forEach(stack -> spawnAtLocation(level, stack));
     }
 
     @Override
@@ -280,25 +259,25 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        writeInventoryToTag(tag, registryAccess());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        writeInventoryToTag(output);
         if (owner != null) {
-            tag.putUUID(OWNER_KEY, owner);
-            tag.putBoolean(WAITING_KEY, waiting);
+            output.store(OWNER_KEY, UUIDUtil.CODEC, owner);
+            output.putBoolean(WAITING_KEY, waiting);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        readInventoryFromTag(tag, registryAccess());
-        if (tag.hasUUID(OWNER_KEY)) {
-            owner = tag.getUUID(OWNER_KEY);
-            waiting = tag.getBoolean(WAITING_KEY);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        readInventoryFromTag(input);
+        input.read(OWNER_KEY, UUIDUtil.CODEC).ifPresent(player -> {
+            owner = player;
+            waiting = input.getBooleanOr(WAITING_KEY, false);
             entityData.set(COMPANION, true);
-            clearRestriction();
-        }
+            clearHome();
+        });
     }
 
     @Override

@@ -8,6 +8,7 @@ import io.github.mykytovych.furryworld.entity.FoxEntity;
 import io.github.mykytovych.furryworld.entity.MoleEntity;
 import io.github.mykytovych.furryworld.entity.WolfEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -26,42 +27,42 @@ public final class ModEntities {
                     .sized(0.6F, 1.8F)
                     .eyeHeight(1.4F)
                     .clientTrackingRange(10)
-                    .build(id.toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WolfEntity>> WOLF = ENTITY_TYPES.register("wolf",
             id -> EntityType.Builder.of(WolfEntity::new, MobCategory.MONSTER)
                     .sized(0.7F, 1.95F)
                     .eyeHeight(1.65F)
                     .clientTrackingRange(8)
-                    .build(id.toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DogEntity>> DOG = ENTITY_TYPES.register("dog",
             id -> EntityType.Builder.of(DogEntity::new, MobCategory.MISC)
                     .sized(0.6F, 1.8F)
                     .eyeHeight(1.45F)
                     .clientTrackingRange(10)
-                    .build(id.toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BearEntity>> BEAR = ENTITY_TYPES.register("bear",
             id -> EntityType.Builder.of(BearEntity::new, MobCategory.MISC)
                     .sized(0.9F, 2.2F)
                     .eyeHeight(1.85F)
                     .clientTrackingRange(10)
-                    .build(id.toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoleEntity>> MOLE = ENTITY_TYPES.register("mole",
             id -> EntityType.Builder.of(MoleEntity::new, MobCategory.MISC)
                     .sized(0.7F, 1.6F)
                     .eyeHeight(1.25F)
                     .clientTrackingRange(10)
-                    .build(id.toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BeaverEntity>> BEAVER = ENTITY_TYPES.register("beaver",
             id -> EntityType.Builder.of(BeaverEntity::new, MobCategory.MISC)
                     .sized(0.7F, 1.7F)
                     .eyeHeight(1.35F)
                     .clientTrackingRange(10)
-                    .build(id.toString()));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
 
     private ModEntities() {
     }

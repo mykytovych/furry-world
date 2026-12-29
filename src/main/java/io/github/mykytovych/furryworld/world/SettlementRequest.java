@@ -5,8 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.mykytovych.furryworld.FurryWorld;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 
@@ -17,7 +17,7 @@ import net.minecraft.world.item.Item;
  */
 public record SettlementRequest(Item item, int minCount, int maxCount, EntityType<?> asker) {
     public static final ResourceKey<Registry<SettlementRequest>> REGISTRY_KEY =
-            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "settlement_request"));
+            ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "settlement_request"));
 
     public static final Codec<SettlementRequest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(SettlementRequest::item),

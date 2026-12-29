@@ -1,15 +1,36 @@
 # Furry World
 
+![Furry World](src/main/resources/furry_world_logo.png)
+
 A Minecraft mod that adds settlements of anthropomorphic animals to the Overworld. There is no trading: you earn reputation, and the settlement shares food, help and fursuit patterns with you.
 
-The mod is in early development.
+The mod is in beta: balance may still change between versions, so back up worlds you care about.
 
-## What is in the mod now
+![A large settlement with a square, watchtowers, houses and animal pens](docs/images/settlement.jpg)
+
+| | |
+|---|---|
+| ![Beaver, fox, bear, dog and mole with two cubs](docs/images/residents.jpg) Residents and cubs | ![Wolves with clubs attack the square](docs/images/raid.jpg) A raid of barbarian wolves |
+| ![Reputation, requests and patterns on the stand](docs/images/stand.jpg) The settlement stand | ![A player in a white and pink fursuit next to a fox](docs/images/fursuit.jpg) The fursuit |
+
+![Owonite, UwUnite and ToTonite with their tools](docs/images/tools.png)
+
+## Installation
+
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.4.1 (it is still in beta).
+2. Download [GeckoLib](https://modrinth.com/mod/geckolib) for NeoForge 26.4.1. The mod does not start without it.
+3. Put both files, `furry_world-26.4.1-<version>.jar` and GeckoLib, into the `mods` folder. In multiplayer the server and every player need both.
+
+Worlds from the 1.21.1 version of the mod are not supported: reputation in settlements would be lost.
+
+Settlements appear only in newly generated chunks. `/locate structure furry_world:settlement` finds the nearest one.
+
+## What is in the mod
 
 - **Settlements**: small, medium and large villages with a square and a stand in the middle, a storage with a chest, guards, animal pens and different houses. Most also have a mine or a sawmill, and bigger ones have workshops, gardens, a playground, a pond or a market. They appear on fairly flat ground in plains, forests, birch forests, meadows, taigas, savannas and snowy plains, and are built of local materials. Foxes, dogs, bears, moles and beavers live there and stay close to home. To find one, use `/locate structure furry_world:settlement`. Everybody except the bears hides in houses at night and when a barbarian wolf is near.
 - **Growing settlements**: while a settlement has a free bed under a roof, two adults raise a cub there about every 5 minutes. The cub may be a fox, a dog, a bear, a mole or a beaver, plays tag with others and grows up in one game day. To make room for more residents, build any house with a bed nearby: it becomes a part of the settlement, and the border moves outwards with it. The stand shows how many residents and beds there are.
 - **Reputation**: every settlement remembers each player separately. Use the stand to see your reputation and to complete daily requests. Killing wolves nearby and bringing back what they stole helps too. Hitting residents, taking things from the storage chest and breaking buildings makes it worse. Bears attack enemies, and those with a job share only with acquaintances. If nobody is left alive in a settlement, its requests stop and your reputation there no longer changes.
-- **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Everybody except the bears hides during a raid and runs away from wolves that get close. The game rules `disableRaids` and `doMobSpawning` turn night raids off.
+- **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. After a minute the wolves start to glow, and the bears go and look for them. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Everybody except the bears hides during a raid and runs away from wolves that get close. Turn off the game rule `raids` or `spawn_mobs` to have no night raids.
 - **Companion**: a fox travels with friends of his settlement. Right-click him to take him along. He follows you, picks up items around you and brings them over, but leaves things that players threw away. Right-click him again to make him wait, and sneak and right-click to send him home. You can have one companion at a time. If monsters or an accident would kill him, he drops his bag and flees home. He does not travel to other dimensions.
 - **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
 - **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
@@ -30,7 +51,7 @@ The dog and the bear have three fur colors each. Every resident slowly heals whe
 
 ## Settings
 
-Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are and how big they get, how often cubs are born, who they are and how fast they grow up, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.
+Everything is in `config/furry_world-synced.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are and how big they get, how often cubs are born, who they are and how fast they grow up, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.
 
 ### Reputation levels
 
@@ -46,13 +67,13 @@ Operators can set their reputation in the nearest settlement with `/furry_world 
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.268 or newer
-- GeckoLib 4.9.6 or newer for NeoForge 1.21.1
+- Minecraft 26.4.1
+- NeoForge 26.4.1.7-beta or newer
+- GeckoLib 5.6 or newer for NeoForge 26.4.1
 
 ## Building
 
-You need Java 21.
+You need Java 25.
 
 ```
 ./gradlew build

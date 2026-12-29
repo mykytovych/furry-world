@@ -7,13 +7,13 @@ import io.github.mykytovych.furryworld.world.SettlementRaids;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.pathfinder.Path;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** Takes a resident to a bed under a roof in his settlement and keeps him there at night, during a raid or while a barbarian is near. */
 public class HideInBuildingGoal extends Goal {
@@ -103,7 +103,7 @@ public class HideInBuildingGoal extends Goal {
     }
 
     private boolean needsShelter() {
-        return resident.isTimid() && !resident.isAwayFromHome() && (resident.level().isNight() || isInDanger());
+        return resident.isTimid() && !resident.isAwayFromHome() && (resident.level().isDarkOutside() || isInDanger());
     }
 
     /** He stays careful for a while after the barbarian is gone. */

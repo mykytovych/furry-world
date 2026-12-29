@@ -19,8 +19,9 @@ import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** A settlement built from jigsaw pieces like a vanilla village, but only on dry and fairly flat ground. The bigger it is, the more it needs. */
 public class SettlementStructure extends Structure {
@@ -50,7 +51,7 @@ public class SettlementStructure extends Structure {
             return Optional.empty();
         }
         return JigsawPlacement.addPieces(context, startPools.get(size), Optional.empty(), MAX_DEPTH, start, false,
-                Optional.of(Heightmap.Types.WORLD_SURFACE_WG), MAX_DISTANCE_FROM_CENTER, PoolAliasLookup.EMPTY,
+                Optional.of(Heightmap.Types.WORLD_SURFACE_WG), new JigsawStructure.MaxDistance(MAX_DISTANCE_FROM_CENTER), PoolAliasLookup.EMPTY,
                 DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING);
     }
 
@@ -69,8 +70,8 @@ public class SettlementStructure extends Structure {
     /** The game checks the biome later anyway. Doing it first skips the slow ground check in most of the wrong places. */
     private static boolean isBiomeSuitable(GenerationContext context, BlockPos pos) {
         int surface = getHeight(context, pos, Heightmap.Types.WORLD_SURFACE_WG);
-        return context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(pos.getX()),
-                QuartPos.fromBlock(surface), QuartPos.fromBlock(pos.getZ()), context.randomState().sampler()));
+        return context.validBiome().test(context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(pos.getX()),
+                QuartPos.fromBlock(surface), QuartPos.fromBlock(pos.getZ())));
     }
 
     private static boolean isGroundSuitable(GenerationContext context, BlockPos center, int radius) {
@@ -99,7 +100,7 @@ public class SettlementStructure extends Structure {
     }
 
     private static int getHeight(GenerationContext context, BlockPos pos, Heightmap.Types type) {
-        return context.chunkGenerator().getBaseHeight(pos.getX(), pos.getZ(), type, context.heightAccessor(), context.randomState());
+        return context.chunkGenerator().getFirstFreeHeight(pos.getX(), pos.getZ(), type, context.heightAccessor(), context.randomState());
     }
 
     @Override

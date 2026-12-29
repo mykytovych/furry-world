@@ -3,22 +3,24 @@ package io.github.mykytovych.furryworld.client;
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.registry.ModEntities;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
-@EventBusSubscriber(modid = FurryWorld.MOD_ID, value = Dist.CLIENT)
+@Mod(value = FurryWorld.MOD_ID, dist = Dist.CLIENT)
 public final class ClientSetup {
-    private ClientSetup() {
+    private static final DependentDeferredRegister.EntityRenderers RENDERERS = DependentDeferredRegister.createEntityRenderers(FurryWorld.MOD_ID);
+
+    static {
+        RENDERERS.registerRenderer(ModEntities.FOX, FoxRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.WOLF, context -> new VariantMobRenderer<>(context, "wolf", 0.5F));
+        RENDERERS.registerRenderer(ModEntities.DOG, context -> new VariantMobRenderer<>(context, "dog", 0.4F));
+        RENDERERS.registerRenderer(ModEntities.BEAR, context -> new VariantMobRenderer<>(context, "bear", 0.6F));
+        RENDERERS.registerRenderer(ModEntities.MOLE, context -> new VariantMobRenderer<>(context, "mole", 0.45F));
+        RENDERERS.registerRenderer(ModEntities.BEAVER, context -> new VariantMobRenderer<>(context, "beaver", 0.45F));
     }
 
-    @SubscribeEvent
-    static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.FOX.get(), FoxRenderer::new);
-        event.registerEntityRenderer(ModEntities.WOLF.get(), context -> new VariantMobRenderer<>(context, "wolf", 0.5F));
-        event.registerEntityRenderer(ModEntities.DOG.get(), context -> new VariantMobRenderer<>(context, "dog", 0.4F));
-        event.registerEntityRenderer(ModEntities.BEAR.get(), context -> new VariantMobRenderer<>(context, "bear", 0.6F));
-        event.registerEntityRenderer(ModEntities.MOLE.get(), context -> new VariantMobRenderer<>(context, "mole", 0.45F));
-        event.registerEntityRenderer(ModEntities.BEAVER.get(), context -> new VariantMobRenderer<>(context, "beaver", 0.45F));
+    public ClientSetup(IEventBus modEventBus) {
+        RENDERERS.register(modEventBus);
     }
 }

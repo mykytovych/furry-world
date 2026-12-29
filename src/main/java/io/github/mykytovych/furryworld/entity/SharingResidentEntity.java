@@ -1,5 +1,9 @@
 package io.github.mykytovych.furryworld.entity;
 
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.constant.DefaultAnimations;
 import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
 import io.github.mykytovych.furryworld.world.ReputationLevel;
@@ -11,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,11 +32,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.constant.DefaultAnimations;
 
 /** A resident with a job. Once per game day he shares what he has made with every player his settlement knows. */
 public abstract class SharingResidentEntity<V extends Enum<V> & StringRepresentable> extends ResidentEntity<V> {
@@ -76,14 +76,14 @@ public abstract class SharingResidentEntity<V extends Enum<V> & StringRepresenta
         }
         if (player instanceof ServerPlayer serverPlayer) {
             getLookControl().setLookAt(player);
-            serverPlayer.displayClientMessage(share(serverPlayer), true);
+            serverPlayer.sendOverlayMessage(share(serverPlayer));
         }
-        return InteractionResult.sidedSuccess(level().isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     /** Gives the player his gift, if they may have one, and returns what he says. */
     private Component share(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         BlockPos stand = getHome();
         if (isBaby()) {
             return Component.translatable("message.furry_world.cub");
@@ -97,7 +97,7 @@ public abstract class SharingResidentEntity<V extends Enum<V> & StringRepresenta
         if (!Settlements.takeDailyGift(level, stand, player.getUUID(), gift())) {
             return Component.translatable("message.furry_world.gift.come_tomorrow." + gift().getSerializedName());
         }
-        createGift(level).forEach(stack -> ItemHandlerHelper.giveItemToPlayer(player, stack));
+        createGift(level).forEach(stack -> player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY));
         playAmbientSound();
         playInteractAnimation();
         return Component.translatable("message.furry_world.gift." + gift().getSerializedName());
@@ -110,7 +110,7 @@ public abstract class SharingResidentEntity<V extends Enum<V> & StringRepresenta
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         super.registerControllers(controllers);
-        controllers.add(new AnimationController<>(this, ACTION_CONTROLLER, 0, state -> PlayState.STOP)
+        controllers.add(new AnimationController<>(ACTION_CONTROLLER, 0, state -> PlayState.STOP)
                 .triggerableAnim(INTERACT_ANIMATION, DefaultAnimations.INTERACT));
     }
 }

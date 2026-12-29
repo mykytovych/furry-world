@@ -10,104 +10,86 @@
             {
               "type": "minecraft:item",
               "name": "minecraft:birch_log",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 8,
-                    "max": 16
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/birch"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/birch"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:acacia_log",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 8,
-                    "max": 16
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/savanna"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/savanna"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:spruce_log",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 8,
-                    "max": 16
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/taiga"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/taiga"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:spruce_log",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 8,
-                    "max": 16
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/snowy"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/snowy"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:oak_log",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 8,
-                    "max": 16
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
                 }
-              ]
+              }
             }
           ]
         }
@@ -120,61 +102,53 @@
           "type": "minecraft:item",
           "name": "minecraft:stick",
           "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 4,
-                "max": 12
-              }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 12
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:charcoal",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
-              }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:apple",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:honeycomb",
           "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
-          ]
+          }
         }
       ]
     },
@@ -187,104 +161,86 @@
             {
               "type": "minecraft:item",
               "name": "minecraft:birch_sapling",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 1,
-                    "max": 3
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 3
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/birch"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/birch"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:acacia_sapling",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 1,
-                    "max": 3
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 3
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/savanna"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/savanna"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:spruce_sapling",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 1,
-                    "max": 3
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 3
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/taiga"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/taiga"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:spruce_sapling",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 1,
-                    "max": 3
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 3
                 }
-              ],
-              "conditions": [
-                {
-                  "condition": "minecraft:location_check",
-                  "predicate": {
-                    "biomes": "#furry_world:settlement_style/snowy"
-                  }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/snowy"
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:oak_sapling",
-              "functions": [
-                {
-                  "function": "minecraft:set_count",
-                  "count": {
-                    "type": "minecraft:uniform",
-                    "min": 1,
-                    "max": 3
-                  }
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 3
                 }
-              ]
+              }
             }
           ]
         }

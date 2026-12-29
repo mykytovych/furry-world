@@ -1,11 +1,14 @@
 package io.github.mykytovych.furryworld.item;
 
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /** Needed to craft a part of a fursuit. Crafting does not use it up. */
 public class FursuitPatternItem extends Item {
@@ -14,17 +17,12 @@ public class FursuitPatternItem extends Item {
     }
 
     @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack) {
-        return true;
+    public ItemStackTemplate getCraftingRemainder(ItemInstance pattern) {
+        return new ItemStackTemplate(this);
     }
 
     @Override
-    public ItemStack getCraftingRemainingItem(ItemStack stack) {
-        return stack.copyWithCount(1);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.furry_world.fursuit_pattern").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.furry_world.fursuit_pattern").withStyle(ChatFormatting.GRAY));
     }
 }

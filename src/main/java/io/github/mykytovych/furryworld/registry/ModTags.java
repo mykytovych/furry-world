@@ -2,7 +2,7 @@ package io.github.mykytovych.furryworld.registry;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -21,10 +21,19 @@ public final class ModTags {
     /** Blocks in a settlement that anybody may break without upsetting its residents. */
     public static final TagKey<Block> SETTLEMENT_GROUND = TagKey.create(Registries.BLOCK, id("settlement_ground"));
 
+    public static final TagKey<Item> OWONITE_GEMS = gems("owonite");
+    public static final TagKey<Item> UWUNITE_GEMS = gems("uwunite");
+    public static final TagKey<Item> TOTONITE_GEMS = gems("totonite");
+
     private ModTags() {
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, path);
+    /** The tags for gems are shared between mods. */
+    private static TagKey<Item> gems(String name) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "gems/" + name));
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, path);
     }
 }

@@ -2,14 +2,19 @@ package io.github.mykytovych.furryworld.world;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.BearEntity;
 import io.github.mykytovych.furryworld.entity.WolfEntity;
 import io.github.mykytovych.furryworld.registry.ModEntities;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -21,15 +26,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** Barbarians sometimes raid a settlement at night while a player is there. The raid is repelled when the whole pack is dead. */
 @EventBusSubscriber(modid = FurryWorld.MOD_ID)
@@ -65,10 +69,10 @@ public final class SettlementRaids {
         int packSize = Mth.nextInt(level.getRandom(), Math.min(first, second), Math.max(first, second));
         SettlementRaid raid = new SettlementRaid(stand.immutable(), packSize, level.getGameTime());
         for (int i = 0; i < packSize; i++) {
-            WolfEntity wolf = ModEntities.WOLF.get().create(level);
+            WolfEntity wolf = ModEntities.WOLF.get().create(level, EntitySpawnReason.EVENT);
             BlockPos pos = findWolfPosition(level, center);
-            wolf.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
-            wolf.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
+            wolf.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+            wolf.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
             wolf.setRaidTarget(raid.stand);
             if (level.addFreshEntity(wolf)) {
                 raid.wolves.add(wolf.getUUID());
@@ -86,7 +90,7 @@ public final class SettlementRaids {
 
     /** Remembers a player who hurt one of the barbarians. */
     static void addDefender(ServerPlayer player, BlockPos stand) {
-        SettlementData data = SettlementData.get(player.serverLevel());
+        SettlementData data = SettlementData.get(player.level());
         SettlementRaid raid = data.raids.get(stand);
         if (raid != null && raid.defenders.add(player.getUUID())) {
             data.setDirty();
@@ -100,6 +104,18 @@ public final class SettlementRaids {
         if (raid != null && raid.wolves.remove(wolf)) {
             data.setDirty();
         }
+    }
+
+    /** Returns the closest barbarian who still hides in the settlement of the guardian long after the raid has started. */
+    @Nullable
+    public static WolfEntity findRemainingRaider(ServerLevel level, BearEntity guardian) {
+        SettlementRaid raid = SettlementData.get(level).raids.get(guardian.getHome());
+        if (raid == null || level.getGameTime() - raid.startTime < GLOW_DELAY) {
+            return null;
+        }
+        return raid.wolves.stream().map(level::getEntity).filter(WolfEntity.class::isInstance).map(WolfEntity.class::cast)
+                .filter(wolf -> wolf.isAlive() && guardian.isWithinHome(wolf.blockPosition()))
+                .min(Comparator.comparingDouble(guardian::distanceToSqr)).orElse(null);
     }
 
     @SubscribeEvent
@@ -145,7 +161,7 @@ public final class SettlementRaids {
     }
 
     private static void updateBossBar(ServerLevel level, SettlementRaid raid) {
-        raid.bossBar.setProgress(Mth.clamp((float) raid.wolves.size() / raid.packSize, 0.0F, 1.0F));
+        raid.bossBar.setProgress(Math.clamp((float) raid.wolves.size() / raid.packSize, 0.0F, 1.0F));
         List<ServerPlayer> nearby = level.getPlayers(player -> raid.stand.closerToCenterThan(player.position(), BOSS_BAR_RADIUS));
         for (ServerPlayer player : List.copyOf(raid.bossBar.getPlayers())) {
             if (!nearby.contains(player)) {
@@ -157,20 +173,21 @@ public final class SettlementRaids {
 
     private static void announce(SettlementRaid raid, String key, ChatFormatting color) {
         for (ServerPlayer player : raid.bossBar.getPlayers()) {
-            player.displayClientMessage(Component.translatable(key).withStyle(color), true);
+            player.sendOverlayMessage(Component.translatable(key).withStyle(color));
         }
     }
 
     private static void playSound(SettlementRaid raid, SoundEvent sound) {
         for (ServerPlayer player : raid.bossBar.getPlayers()) {
-            player.playNotifySound(sound, SoundSource.HOSTILE, 1.0F, 1.0F);
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.HOSTILE,
+                    player.getX(), player.getY(), player.getZ(), 1.0F, 1.0F, player.getRandom().nextLong()));
         }
     }
 
     private static void startNightRaids(ServerLevel level) {
-        long time = level.getDayTime() % Level.TICKS_PER_DAY;
-        if (time < EARLIEST_START || time >= NIGHT_END || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
-                || level.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) {
+        long time = level.getDefaultClockTime() % SharedConstants.TICKS_PER_GAME_DAY;
+        if (time < EARLIEST_START || time >= NIGHT_END || !level.getGameRules().get(GameRules.SPAWN_MOBS)
+                || !level.getGameRules().get(GameRules.RAIDS)) {
             return;
         }
         SettlementData data = SettlementData.get(level);

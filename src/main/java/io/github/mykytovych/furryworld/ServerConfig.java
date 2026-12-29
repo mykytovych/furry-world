@@ -255,7 +255,7 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
-        BUILDER.comment("Barbarian raids on settlements. The game rules doMobSpawning and disableRaids turn them off too.").push("raids");
+        BUILDER.comment("Barbarian raids on settlements. The game rules spawn_mobs and raids can turn them off too.").push("raids");
     }
 
     public static final ModConfigSpec.DoubleValue RAID_NIGHT_CHANCE = BUILDER

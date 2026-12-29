@@ -8,11 +8,12 @@ import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /** A herder. He looks after farm animals and shares food once per game day with players his settlement knows. */
 public class DogEntity extends SharingResidentEntity<DogVariant> {
@@ -43,17 +44,20 @@ public class DogEntity extends SharingResidentEntity<DogVariant> {
     }
 
     @Override
+    @Nullable
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WOLF_AMBIENT;
+        return CanineSounds.get(WolfSoundVariant.WolfSoundSet::ambientSound);
     }
 
     @Override
+    @Nullable
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.WOLF_HURT;
+        return CanineSounds.get(WolfSoundVariant.WolfSoundSet::hurtSound);
     }
 
     @Override
+    @Nullable
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return CanineSounds.get(WolfSoundVariant.WolfSoundSet::deathSound);
     }
 }

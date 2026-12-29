@@ -1,15 +1,14 @@
 package io.github.mykytovych.furryworld.item;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PickaxeItem;
-import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** A paw-shaped pickaxe that digs faster than its tier. */
-public class PawPickaxeItem extends PickaxeItem {
-    public PawPickaxeItem(Tier tier, Properties properties) {
-        super(tier, properties);
+public class PawPickaxeItem extends Item {
+    public PawPickaxeItem(Properties properties) {
+        super(properties);
     }
 
     @Override

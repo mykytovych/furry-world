@@ -7,15 +7,10 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:stick"
-    },
-    "X": {
-      "item": "furry_world:uwunite"
-    }
+    "#": "minecraft:stick",
+    "X": "furry_world:uwunite"
   },
   "result": {
-    "id": "furry_world:uwunite_shovel",
-    "count": 1
+    "id": "furry_world:uwunite_shovel"
   }
 }
