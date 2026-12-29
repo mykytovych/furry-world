@@ -17,7 +17,7 @@ The mod is in beta: balance may still change between versions, so back up worlds
 
 ## Installation
 
-This page is about the version for Minecraft 26.4.1. There is also a version for [Minecraft 1.21.1](https://github.com/mykytovych/furry-world/tree/main). Download both from [Releases](https://github.com/mykytovych/furry-world/releases).
+This page is about the version for Minecraft 26.4.1. There is also a version for [Minecraft 1.21.1](https://github.com/mykytovych/furry-world/tree/mc-1.21.1). Download both from [Releases](https://github.com/mykytovych/furry-world/releases).
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.4.1 (it is still in beta).
 2. Download [GeckoLib](https://modrinth.com/mod/geckolib) for NeoForge 26.4.1. The mod does not start without it.
