@@ -1,6 +1,5 @@
 package io.github.mykytovych.furryworld.entity;
 
-import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.CollectLootGoal;
 import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.FollowOwnerGoal;
@@ -10,7 +9,6 @@ import io.github.mykytovych.furryworld.world.ReputationLevel;
 import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -37,8 +34,6 @@ import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -54,8 +49,6 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
     private static final int OWNER_CHECK_INTERVAL = 20;
     private static final int TELEPORT_ATTEMPTS = 20;
     private static final int TELEPORT_SPREAD = 4;
-    private static final int HOMECOMING_ATTEMPTS = 100;
-    private static final int HOMECOMING_SPREAD = 8;
     private static final EntityDataAccessor<Boolean> COMPANION =
             SynchedEntityData.defineId(FoxEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -221,29 +214,12 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         }
         stayAtHome();
         if (!isWithinRestriction()) {
-            ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 15, 0.3, 0.5, 0.3, 0.02);
-            if (!teleportAround(home, HOMECOMING_SPREAD, HOMECOMING_ATTEMPTS)) {
-                teleportTo(home.getX() + 0.5, home.getY() + 2.0, home.getZ() + 0.5);
-            }
+            teleportHome();
         }
     }
 
     public void teleportNear(BlockPos pos) {
         teleportAround(pos, TELEPORT_SPREAD, TELEPORT_ATTEMPTS);
-    }
-
-    private boolean teleportAround(BlockPos center, int spread, int attempts) {
-        for (int attempt = 0; attempt < attempts; attempt++) {
-            BlockPos pos = center.offset(Mth.nextInt(getRandom(), -spread, spread), Mth.nextInt(getRandom(), -2, 2), Mth.nextInt(getRandom(), -spread, spread));
-            if (pos.distManhattan(center) >= 2 && WalkNodeEvaluator.getPathTypeStatic(this, pos) == PathType.WALKABLE
-                    && level().noCollision(this, getBoundingBox().move(pos.getBottomCenter().subtract(position())))) {
-                getNavigation().stop();
-                resetFallDistance();
-                teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                return true;
-            }
-        }
-        return false;
     }
 
     /** The player cannot hurt his own companion, for example with a wide sword swing. */

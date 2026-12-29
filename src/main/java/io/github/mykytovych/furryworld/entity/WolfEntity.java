@@ -165,6 +165,12 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         }
     }
 
+    /** He does not jump into caves after his victims, or the raid would never end. */
+    @Override
+    public int getMaxFallDistance() {
+        return getComfortableFallDistance(0.0F);
+    }
+
     @Override
     public boolean doHurtTarget(Entity target) {
         triggerAnim(ATTACK_CONTROLLER, SWING_ANIMATION);
