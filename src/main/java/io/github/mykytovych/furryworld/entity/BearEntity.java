@@ -4,6 +4,7 @@ import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
 import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
+import io.github.mykytovych.furryworld.entity.ai.HuntRaidersGoal;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -63,6 +64,7 @@ public class BearEntity extends ResidentEntity<BearVariant> {
             }
         });
         goalSelector.addGoal(3, new HideInBuildingGoal(this));
+        goalSelector.addGoal(4, new HuntRaidersGoal(this, 0.9));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.65));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, this::isEnemyOfSettlement));
@@ -97,6 +99,12 @@ public class BearEntity extends ResidentEntity<BearVariant> {
     @Override
     public boolean canAttackType(EntityType<?> type) {
         return type != EntityType.CREEPER && super.canAttackType(type);
+    }
+
+    /** A guardian who jumps into a cave after a barbarian cannot come back, so he only takes small drops, even in a fight. */
+    @Override
+    public int getMaxFallDistance() {
+        return getComfortableFallDistance(0.0F);
     }
 
     @Override

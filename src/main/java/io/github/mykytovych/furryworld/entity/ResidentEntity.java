@@ -8,12 +8,14 @@ import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
@@ -32,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -49,6 +53,16 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     private static final String GROWTH_KEY = "GrowthTicks";
     private static final int HOME_SEARCH_INTERVAL = 200;
     private static final int TICKS_PER_SECOND = 20;
+    private static final int LOST_CHECK_INTERVAL = 30 * TICKS_PER_SECOND;
+    private static final int LOST_CHECKS = 2;
+    private static final double LOST_DISTANCE = 2.0;
+    /** This far below the stand he is not in a cellar anymore, but in a cave. */
+    private static final int CAVE_DEPTH = 16;
+    private static final int WAY_HOME_ACCURACY = 3;
+    private static final int WAY_HOME_LENGTH = 160;
+    private static final float WAY_HOME_SEARCH_MULTIPLIER = 16.0F;
+    private static final int HOMECOMING_ATTEMPTS = 100;
+    private static final int HOMECOMING_SPREAD = 8;
     /** Usually the game plans only 16 blocks ahead and gives up quickly, so mobs end up behind the wall of a house. */
     private static final int LONG_PATH_LENGTH = 48;
     private static final float LONG_PATH_SEARCH_MULTIPLIER = 8.0F;
@@ -65,6 +79,10 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     /** How long he stays a cub. Only the server knows. */
     private int growthTicks;
     private boolean hasVariant;
+    /** Where he was when he last wondered if he is lost. */
+    @Nullable
+    private BlockPos lastPlace;
+    private int lostChecks;
 
     protected ResidentEntity(EntityType<? extends ResidentEntity<V>> type, Level level) {
         super(type, level);
@@ -95,6 +113,14 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
                 Settlements.findContaining((ServerLevel) level(), blockPosition()).ifPresent(this::settleAt);
             } else if (!isAwayFromHome()) {
                 stayAtHome();
+            }
+        }
+        if (home != null && !isAwayFromHome() && tickCount % LOST_CHECK_INTERVAL == 0) {
+            // One failed search means little: he may be in the middle of a jump or in a crowd.
+            lostChecks = isLost() ? lostChecks + 1 : 0;
+            if (lostChecks >= LOST_CHECKS) {
+                lostChecks = 0;
+                teleportHome();
             }
         }
         if (isBaby() && --growthTicks <= 0) {
@@ -167,6 +193,43 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
         Path path = getNavigation().createPath(pos, 1, LONG_PATH_LENGTH);
         getNavigation().resetMaxVisitedNodesMultiplier();
         return path;
+    }
+
+    /** Whether he has fallen into a cave or got stuck somewhere and there is no way back to the stand. */
+    private boolean isLost() {
+        BlockPos place = blockPosition();
+        boolean moved = lastPlace == null || !lastPlace.closerThan(place, LOST_DISTANCE);
+        lastPlace = place;
+        boolean inCave = place.getY() < home.getY() - CAVE_DEPTH && !level().canSeeSky(place);
+        if (moved && !inCave || getTarget() != null) {
+            return false;
+        }
+        getNavigation().setMaxVisitedNodesMultiplier(WAY_HOME_SEARCH_MULTIPLIER);
+        Path path = getNavigation().createPath(home, WAY_HOME_ACCURACY, WAY_HOME_LENGTH);
+        getNavigation().resetMaxVisitedNodesMultiplier();
+        return path == null || !path.canReach();
+    }
+
+    /** He disappears here and appears next to the stand. */
+    protected void teleportHome() {
+        ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 15, 0.3, 0.5, 0.3, 0.02);
+        if (!teleportAround(home, HOMECOMING_SPREAD, HOMECOMING_ATTEMPTS)) {
+            teleportTo(home.getX() + 0.5, home.getY() + 2.0, home.getZ() + 0.5);
+        }
+    }
+
+    protected boolean teleportAround(BlockPos center, int spread, int attempts) {
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            BlockPos pos = center.offset(Mth.nextInt(getRandom(), -spread, spread), Mth.nextInt(getRandom(), -2, 2), Mth.nextInt(getRandom(), -spread, spread));
+            if (pos.distManhattan(center) >= 2 && WalkNodeEvaluator.getPathTypeStatic(this, pos) == PathType.WALKABLE
+                    && level().noCollision(this, getBoundingBox().move(pos.getBottomCenter().subtract(position())))) {
+                getNavigation().stop();
+                resetFallDistance();
+                teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A resident who left his settlement for a while does not hide in its houses. */

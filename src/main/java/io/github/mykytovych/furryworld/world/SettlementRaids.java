@@ -2,8 +2,10 @@ package io.github.mykytovych.furryworld.world;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.entity.BearEntity;
 import io.github.mykytovych.furryworld.entity.WolfEntity;
 import io.github.mykytovych.furryworld.registry.ModEntities;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -100,6 +102,18 @@ public final class SettlementRaids {
         if (raid != null && raid.wolves.remove(wolf)) {
             data.setDirty();
         }
+    }
+
+    /** Returns the closest barbarian who still hides in the settlement of the guardian long after the raid has started. */
+    @Nullable
+    public static WolfEntity findRemainingRaider(ServerLevel level, BearEntity guardian) {
+        SettlementRaid raid = SettlementData.get(level).raids.get(guardian.getHome());
+        if (raid == null || level.getGameTime() - raid.startTime < GLOW_DELAY) {
+            return null;
+        }
+        return raid.wolves.stream().map(level::getEntity).filter(WolfEntity.class::isInstance).map(WolfEntity.class::cast)
+                .filter(wolf -> wolf.isAlive() && guardian.isWithinRestriction(wolf.blockPosition()))
+                .min(Comparator.comparingDouble(guardian::distanceToSqr)).orElse(null);
     }
 
     @SubscribeEvent
