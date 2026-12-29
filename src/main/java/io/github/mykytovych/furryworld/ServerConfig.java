@@ -333,6 +333,10 @@ public final class ServerConfig {
             .comment("Points for a repelled raid. Every player who hurt at least one of the wolves gets them.")
             .defineInRange("raid_repelled", 20, 0, 1000);
 
+    public static final ModConfigSpec.IntValue REPUTATION_STOLEN_SACK = BUILDER
+            .comment("Points for every stolen sack brought back to a stand. Wolves sometimes drop them.")
+            .defineInRange("stolen_sack", 5, 0, 1000);
+
     public static final ModConfigSpec.IntValue REPUTATION_RESIDENT_HIT = BUILDER
             .comment("Points lost for hitting a resident.")
             .defineInRange("resident_hit", 10, 0, 1000);

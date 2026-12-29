@@ -5,6 +5,7 @@ import io.github.mykytovych.furryworld.item.FursuitItem;
 import io.github.mykytovych.furryworld.item.FursuitPart;
 import io.github.mykytovych.furryworld.item.FursuitPatternItem;
 import io.github.mykytovych.furryworld.item.PawPickaxeItem;
+import io.github.mykytovych.furryworld.item.StolenSackItem;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -100,6 +101,9 @@ public final class ModItems {
 
     public static final Map<FursuitPart, DeferredItem<FursuitItem>> FURSUIT = registerForEachPart(
             part -> ITEMS.registerItem(part.itemName(), properties -> new FursuitItem(part, properties)));
+
+    public static final DeferredItem<StolenSackItem> STOLEN_SACK = ITEMS.registerItem("stolen_sack", StolenSackItem::new,
+            new Item.Properties().stacksTo(16));
 
     public static final DeferredItem<DeferredSpawnEggItem> FOX_SPAWN_EGG = ITEMS.registerItem("fox_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.FOX, 0xD9702B, 0xFFEFD9, properties));

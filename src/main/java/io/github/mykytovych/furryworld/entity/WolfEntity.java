@@ -1,5 +1,6 @@
 package io.github.mykytovych.furryworld.entity;
 
+import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
@@ -9,12 +10,15 @@ import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -40,6 +44,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -55,6 +60,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class WolfEntity extends Monster implements GeoEntity, VariantHolder<WolfVariant> {
     private static final String VARIANT_KEY = "Variant";
     private static final String RAID_TARGET_KEY = "RaidTarget";
+    /** Raiders carry more than wolves that just wander around. */
+    private static final ResourceKey<LootTable> RAIDER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
+            ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "entities/wolf_raider"));
     private static final int RAID_CHECK_INTERVAL = 40;
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String SWING_ANIMATION = "swing";
@@ -137,6 +145,11 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     @Override
     public boolean requiresCustomPersistence() {
         return raidTarget != null || super.requiresCustomPersistence();
+    }
+
+    @Override
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return raidTarget != null ? RAIDER_LOOT_TABLE : super.getDefaultLootTable();
     }
 
     @Override
