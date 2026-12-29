@@ -19,7 +19,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 /** Renders a mob that has one model and a texture for each fur color. */
 public class VariantMobRenderer<T extends Mob & GeoEntity & VariantHolder<? extends StringRepresentable>> extends GeoEntityRenderer<T> {
     private static final String HEAD_BONE = "head";
-    private static final List<String> TOOL_BONES = List.of("crook", "satchel", "halberd");
+    private static final List<String> TOOL_BONES = List.of("crook", "satchel", "halberd", "tool");
     private static final float CUB_HEAD_SCALE = 1.5F;
 
     public VariantMobRenderer(EntityRendererProvider.Context context, String name, float shadowRadius) {

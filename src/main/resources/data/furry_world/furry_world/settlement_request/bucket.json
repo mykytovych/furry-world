@@ -1,0 +1,6 @@
+{
+  "item": "minecraft:bucket",
+  "min_count": 1,
+  "max_count": 2,
+  "asker": "furry_world:mole"
+}

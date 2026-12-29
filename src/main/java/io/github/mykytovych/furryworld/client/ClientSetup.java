@@ -18,5 +18,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.WOLF.get(), context -> new VariantMobRenderer<>(context, "wolf", 0.5F));
         event.registerEntityRenderer(ModEntities.DOG.get(), context -> new VariantMobRenderer<>(context, "dog", 0.4F));
         event.registerEntityRenderer(ModEntities.BEAR.get(), context -> new VariantMobRenderer<>(context, "bear", 0.6F));
+        event.registerEntityRenderer(ModEntities.MOLE.get(), context -> new VariantMobRenderer<>(context, "mole", 0.45F));
+        event.registerEntityRenderer(ModEntities.BEAVER.get(), context -> new VariantMobRenderer<>(context, "beaver", 0.45F));
     }
 }

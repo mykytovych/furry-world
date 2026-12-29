@@ -137,7 +137,7 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
-        BUILDER.comment("All peaceful residents: foxes, dogs and bears.").push("residents");
+        BUILDER.comment("All peaceful residents.").push("residents");
     }
 
     public static final ModConfigSpec.IntValue RESIDENT_HEALING_INTERVAL = BUILDER
@@ -145,11 +145,11 @@ public final class ServerConfig {
             .defineInRange("healing_interval", 10, 0, 3600);
 
     public static final ModConfigSpec.IntValue RESIDENT_DANGER_RADIUS = BUILDER
-            .comment("Foxes and dogs hide in houses when a wolf is closer than this many blocks.")
+            .comment("Everybody except grown bears hides in a house when a wolf is closer than this many blocks.")
             .defineInRange("danger_radius", 20, 0, 64);
 
     public static final ModConfigSpec.IntValue RESIDENT_FLEE_RADIUS = BUILDER
-            .comment("Foxes and dogs run away from a wolf they can see closer than this many blocks, even out of a house. 0 turns this off.")
+            .comment("Everybody except grown bears runs away from a wolf they can see closer than this many blocks, even out of a house. 0 turns this off.")
             .defineInRange("flee_radius", 8, 0, 64);
 
     static {
@@ -234,7 +234,7 @@ public final class ServerConfig {
             .defineInRange("cub_growth_time", 1200, 1, 86400);
 
     public static final ModConfigSpec.IntValue CUB_FOX_WEIGHT = BUILDER
-            .comment("How often a cub is a fox compared to the other two.")
+            .comment("How often a cub is a fox compared to the others.")
             .defineInRange("cub_fox_weight", 5, 0, 1000);
 
     public static final ModConfigSpec.IntValue CUB_DOG_WEIGHT = BUILDER
@@ -244,6 +244,14 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue CUB_BEAR_WEIGHT = BUILDER
             .comment("How often a cub is a bear.")
             .defineInRange("cub_bear_weight", 2, 0, 1000);
+
+    public static final ModConfigSpec.IntValue CUB_MOLE_WEIGHT = BUILDER
+            .comment("How often a cub is a mole.")
+            .defineInRange("cub_mole_weight", 2, 0, 1000);
+
+    public static final ModConfigSpec.IntValue CUB_BEAVER_WEIGHT = BUILDER
+            .comment("How often a cub is a beaver.")
+            .defineInRange("cub_beaver_weight", 2, 0, 1000);
 
     static {
         BUILDER.pop();

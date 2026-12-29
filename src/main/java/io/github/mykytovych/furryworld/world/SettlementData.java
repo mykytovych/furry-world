@@ -1,7 +1,9 @@
 package io.github.mykytovych.furryworld.world;
 
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -9,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +52,7 @@ final class SettlementData extends SavedData {
             playerRecord.reputation = entry.getInt("Reputation");
             playerRecord.day = entry.getLong("Day");
             playerRecord.completedRequests = entry.getInt("CompletedRequests");
-            playerRecord.gotFood = entry.getBoolean("GotFood");
+            SettlementGift.CODEC.listOf().parse(NbtOps.INSTANCE, entry.get("Gifts")).result().ifPresent(playerRecord.gifts::addAll);
         }
         for (Tag element : tag.getList("Residents", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) element;
@@ -82,7 +85,7 @@ final class SettlementData extends SavedData {
             entry.putInt("Reputation", playerRecord.reputation);
             entry.putLong("Day", playerRecord.day);
             entry.putInt("CompletedRequests", playerRecord.completedRequests);
-            entry.putBoolean("GotFood", playerRecord.gotFood);
+            entry.put("Gifts", SettlementGift.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.copyOf(playerRecord.gifts)).getOrThrow());
             players.add(entry);
         }));
         tag.put("Players", players);
@@ -128,6 +131,6 @@ final class SettlementData extends SavedData {
         long day = -1;
         /** One bit for each request of the day. */
         int completedRequests;
-        boolean gotFood;
+        final Set<SettlementGift> gifts = EnumSet.noneOf(SettlementGift.class);
     }
 }

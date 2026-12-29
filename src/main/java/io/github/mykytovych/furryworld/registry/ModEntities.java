@@ -2,8 +2,10 @@ package io.github.mykytovych.furryworld.registry;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.entity.BearEntity;
+import io.github.mykytovych.furryworld.entity.BeaverEntity;
 import io.github.mykytovych.furryworld.entity.DogEntity;
 import io.github.mykytovych.furryworld.entity.FoxEntity;
+import io.github.mykytovych.furryworld.entity.MoleEntity;
 import io.github.mykytovych.furryworld.entity.WolfEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -47,6 +49,20 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build(id.toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<MoleEntity>> MOLE = ENTITY_TYPES.register("mole",
+            id -> EntityType.Builder.of(MoleEntity::new, MobCategory.MISC)
+                    .sized(0.7F, 1.6F)
+                    .eyeHeight(1.25F)
+                    .clientTrackingRange(10)
+                    .build(id.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BeaverEntity>> BEAVER = ENTITY_TYPES.register("beaver",
+            id -> EntityType.Builder.of(BeaverEntity::new, MobCategory.MISC)
+                    .sized(0.7F, 1.7F)
+                    .eyeHeight(1.35F)
+                    .clientTrackingRange(10)
+                    .build(id.toString()));
+
     private ModEntities() {
     }
 
@@ -55,6 +71,8 @@ public final class ModEntities {
         event.put(WOLF.get(), WolfEntity.createAttributes().build());
         event.put(DOG.get(), DogEntity.createAttributes().build());
         event.put(BEAR.get(), BearEntity.createAttributes().build());
+        event.put(MOLE.get(), MoleEntity.createAttributes().build());
+        event.put(BEAVER.get(), BeaverEntity.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
