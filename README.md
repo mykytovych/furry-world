@@ -17,6 +17,8 @@ The mod is in beta: balance may still change between versions, so back up worlds
 
 ## Installation
 
+This page is about the version for Minecraft 1.21.1. There is also a version for [Minecraft 26.4.1](https://github.com/mykytovych/furry-world/tree/mc-26.4.1). Download both from [Releases](https://github.com/mykytovych/furry-world/releases).
+
 1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21.1.
 2. Download [GeckoLib](https://modrinth.com/mod/geckolib) for NeoForge 1.21.1. The mod does not start without it.
 3. Put both files, `furry_world-1.21.1-<version>.jar` and GeckoLib, into the `mods` folder. In multiplayer the server and every player need both.
@@ -82,6 +84,10 @@ The mod file appears in `build/libs`. To start a test client:
 ```
 ./gradlew runClient
 ```
+
+## Use of generative AI
+
+This mod was created using generative AI. It helped to make the code, models, textures, buildings and texts. The idea, the design decisions and the playtesting are human.
 
 ## License
 
