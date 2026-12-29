@@ -8,7 +8,8 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    // The game version is in the file name, because there is a separate file for each of them.
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
 // Minecraft 1.21.1 ships with Java 21.
