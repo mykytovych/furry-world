@@ -21,7 +21,7 @@ public final class SettlementStyleProcessor implements StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos targetPos, BlockPos referencePos, BlockPos templatePos,
             StructureTemplate.StructureBlockInfo current, StructurePlaceSettings settings) {
-        return new StructureTemplate.StructureBlockInfo(current.pos(), style.restyle(current.state()), current.nbt());
+        return new StructureTemplate.StructureBlockInfo(current.pos(), style.restyle(current.state(), current.pos()), current.nbt());
     }
 
     @Override

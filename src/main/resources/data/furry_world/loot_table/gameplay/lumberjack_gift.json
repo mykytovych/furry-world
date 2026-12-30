@@ -9,6 +9,24 @@
           "children": [
             {
               "type": "minecraft:item",
+              "name": "minecraft:poplar_log",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 8,
+                  "max": 16
+                }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/dappled"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
               "name": "minecraft:birch_log",
               "modifier": {
                 "type": "minecraft:set_count",
@@ -158,6 +176,24 @@
         {
           "type": "minecraft:alternatives",
           "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:poplar_sapling",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 3
+                }
+              },
+              "condition": {
+                "type": "minecraft:location_check",
+                "predicate": {
+                  "biomes": "#furry_world:settlement_style/dappled"
+                }
+              }
+            },
             {
               "type": "minecraft:item",
               "name": "minecraft:birch_sapling",

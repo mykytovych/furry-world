@@ -57,9 +57,9 @@ public class SettlementPoolElement extends SinglePoolElement {
             return false;
         }
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
-        return BuiltInRegistries.BLOCK.stream().filter(original -> style.restyle(original) == block)
+        return BuiltInRegistries.BLOCK.stream().filter(original -> style.canBecome(original, block))
                 .flatMap(original -> getTemplate(templates).filterBlocks(piecePos, settings, original).stream())
-                .anyMatch(info -> info.pos().equals(pos));
+                .anyMatch(info -> info.pos().equals(pos) && style.restyle(info.state(), pos).is(block));
     }
 
     @Override
