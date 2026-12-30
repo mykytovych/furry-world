@@ -23,7 +23,7 @@ This page is about the version for Minecraft 1.21.1. There is also a version for
 2. Download [GeckoLib](https://modrinth.com/mod/geckolib) for NeoForge 1.21.1. The mod does not start without it.
 3. Put both files, `furry_world-1.21.1-<version>.jar` and GeckoLib, into the `mods` folder. In multiplayer the server and every player need both.
 
-Settlements appear only in newly generated chunks. `/locate structure furry_world:settlement` finds the nearest one.
+Settlements and wolf camps appear only in newly generated chunks. `/locate structure furry_world:settlement` and `/locate structure furry_world:wolf_camp` find the nearest ones.
 
 ## What is in the mod
 
@@ -44,7 +44,8 @@ Settlements appear only in newly generated chunks. `/locate structure furry_worl
 - **Fursuit**: four wearable parts that protect like iron armor. Take the patterns from a settlement stand as your reputation grows, then craft each part from its pattern, any wool and Owonite. Crafting does not use the pattern up. The head gives night vision, the body with a tail halves fall damage, the paw pants make you 10% faster, and the paws make your steps quiet, so sculk sensors and wardens do not notice them. Wolves do not attack a player in the full suit unless that player hits them first.
 - **Resident fox**: walks on two legs and comes in three fur colors: red, snow and silver. He wanders around the settlement and can become your companion. Then he carries a backpack.
 - **Barbarian wolf**: a hostile mob with a club. He comes in gray, black and brown, roams the surface at night in packs of 2-3 and attacks players and residents on sight. Players come first, then bears. He does not spawn near settlements. If a player helps to kill him, he may drop his plunder: food, arrows, coal, sometimes iron, gold, an emerald or Owonite. Wolves from a raid carry more.
-- **Stolen sack**: wolves sometimes drop it. Right-click a stand with it to give it back and earn 5 reputation points. Any inhabited settlement takes it.
+- **Wolf camp**: tents of barbarian wolves around a smoking fire, on fairly flat ground in the forests, plains, taigas, savannas and snowy lands of the Overworld, away from settlements and villages. The wolves sleep on carpets, stay near their tents day and night and do not come back once they are defeated. The chest in the tent of the chief always has a stolen sack, and may have metals, emeralds, minerals of this mod and enchanted gear. Some camps also have barrels with supplies.
+- **Stolen sack**: wolves sometimes drop it, and there is always one in the chest of a wolf camp. Right-click a stand with it to give it back and earn 5 reputation points. Any inhabited settlement takes it.
 - **Herder dog**: a green resident in a straw hat. He looks after cows, sheep, pigs, chickens and goats: heals them, helps their young grow and breeds them while the herd is small. Right-click him and he shares food with you once per game day, if his settlement knows you.
 - **Miner mole**: a short resident with a helmet, big digging paws and an Owonite pickaxe. Right-click him and he shares coal, raw metals, stone or sometimes Owonite with you once per game day, if his settlement knows you.
 - **Lumberjack beaver**: a resident in a checked shirt with an axe and a flat tail. He shares logs and saplings of local trees in the same way.
@@ -58,7 +59,7 @@ The mod has its own tab with 26 advancements: for finding settlements and making
 
 ## Settings
 
-Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are and how big they get, how often cubs are born, who they are and how fast they grow up, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, how many levels the Disenchantvil takes, how often it chips and how many medium settlements have a forge, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.
+Everything is in `config/furry_world-server.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are and how big they get, how often cubs are born, who they are and how fast they grow up, how often raids happen and how big they are, how far apart wolf camps are and how far their wolves walk, how far companions pick up items, what the parts of a fursuit do, how many levels the Disenchantvil takes, how often it chips and how many medium settlements have a forge, and all reputation points and levels. Changes of ores and of the distances of settlements and camps only affect newly generated chunks. Changes of wolf packs and of the distances of settlements and camps need a world restart.
 
 ### Reputation levels
 

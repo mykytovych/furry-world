@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "furry_world:wolf_camp",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "furry_world:wolf_camp",
+    "salt": 1372945608,
+    "avoids": [
+      "furry_world:settlements",
+      "minecraft:villages"
+    ]
+  }
+}

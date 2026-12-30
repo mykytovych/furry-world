@@ -1,0 +1,8 @@
+{
+  "type": "furry_world:wolf_camp",
+  "biomes": "#furry_world:has_structure/wolf_camp",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "furry_world:wolf_camp/fire"
+}
