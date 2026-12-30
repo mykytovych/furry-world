@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: ["mc-*"]
+  pull_request:
+    branches: ["mc-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A pull request is checked out as a merge, and its second parent is the branch that is being merged.
+          fetch-depth: 2
+
+      # Every Minecraft version has a branch of its own, and they must not be merged into each other.
+      - name: Check the Minecraft version
+        env:
+          BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: |
+          version_in() { git show "$1:gradle.properties" | sed -n 's/^minecraft_version=//p' | tr -d '\r'; }
+          commits="HEAD"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then commits="HEAD HEAD^2"; fi
+          for commit in $commits; do
+            version="$(version_in "$commit")"
+            if [ "mc-$version" != "$BRANCH" ]; then
+              echo "::error::This code is for Minecraft $version and does not belong in $BRANCH."
+              exit 1
+            fi
+          done
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build
+        run: ./gradlew build --console=plain
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: furry_world-${{ github.sha }}
+          path: build/libs/*.jar
+          if-no-files-found: error
