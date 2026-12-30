@@ -185,7 +185,7 @@ public final class Settlements {
         return true;
     }
 
-    static long today(Level level) {
+    public static long today(Level level) {
         return level.getDefaultClockTime() / SharedConstants.TICKS_PER_GAME_DAY;
     }
 

@@ -1,0 +1,30 @@
+{
+  "parent": "furry_world:mine_totonite",
+  "display": {
+    "icon": {
+      "id": "furry_world:disenchantvil"
+    },
+    "title": {
+      "translate": "advancements.furry_world.own_disenchantvil.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.own_disenchantvil.description"
+    }
+  },
+  "criteria": {
+    "has_disenchantvil": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:disenchantvil",
+              "furry_world:chipped_disenchantvil",
+              "furry_world:damaged_disenchantvil"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
