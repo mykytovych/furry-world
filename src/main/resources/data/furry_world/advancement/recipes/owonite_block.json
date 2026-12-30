@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_owonite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:owonite"
+          }
+        ]
+      }
+    },
+    "has_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:owonite_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_owonite",
+      "has_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "furry_world:owonite_block",
+      "furry_world:owonite_from_block"
+    ]
+  }
+}

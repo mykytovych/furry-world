@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_totonite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:totonite"
+          }
+        ]
+      }
+    },
+    "has_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:totonite_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_totonite",
+      "has_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "furry_world:totonite_block",
+      "furry_world:totonite_from_block"
+    ]
+  }
+}

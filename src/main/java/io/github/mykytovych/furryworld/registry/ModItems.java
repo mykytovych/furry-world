@@ -22,6 +22,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DEEPSLATE_OWONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_OWONITE_ORE);
     public static final DeferredItem<BlockItem> SETTLEMENT_STAND = ITEMS.registerSimpleBlockItem(ModBlocks.SETTLEMENT_STAND);
     public static final DeferredItem<Item> OWONITE = ITEMS.registerSimpleItem("owonite");
+    public static final DeferredItem<BlockItem> OWONITE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.OWONITE_BLOCK);
 
     public static final DeferredItem<Item> OWONITE_SWORD = ITEMS.registerItem("owonite_sword",
             Item::new, properties -> properties.sword(ModTiers.OWONITE, 3.0F, -2.4F));
@@ -41,6 +42,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> UWUNITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.UWUNITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_UWUNITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_UWUNITE_ORE);
     public static final DeferredItem<Item> UWUNITE = ITEMS.registerSimpleItem("uwunite");
+    public static final DeferredItem<BlockItem> UWUNITE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.UWUNITE_BLOCK);
 
     public static final DeferredItem<Item> UWUNITE_SWORD = ITEMS.registerItem("uwunite_sword",
             Item::new, properties -> properties.sword(ModTiers.UWUNITE, 3.0F, -2.4F));
@@ -60,6 +62,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TOTONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOTONITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_TOTONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_TOTONITE_ORE);
     public static final DeferredItem<Item> TOTONITE = ITEMS.registerSimpleItem("totonite");
+    public static final DeferredItem<BlockItem> TOTONITE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOTONITE_BLOCK);
 
     public static final DeferredItem<Item> TOTONITE_SWORD = ITEMS.registerItem("totonite_sword",
             Item::new, properties -> properties.sword(ModTiers.TOTONITE, 3.0F, -2.0F));

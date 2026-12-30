@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "furry_world:owonite_block"
+  ],
+  "result": {
+    "id": "furry_world:owonite",
+    "count": 9
+  }
+}
