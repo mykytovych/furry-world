@@ -51,6 +51,10 @@ Settlements appear only in newly generated chunks. `/locate structure furry_worl
 
 The dog and the bear have three fur colors each. Every resident slowly heals when he is not fighting and has a spawn egg.
 
+## Advancements
+
+The mod has its own tab with 22 advancements: for finding settlements and making friends there, fighting barbarian wolves, mining the new ores and wearing a fursuit, even against the Ender Dragon. One of them can be earned only in a dappled forest. Two of them are hidden. The hardest ones give some experience.
+
 ## Settings
 
 Everything is in `config/furry_world-synced.toml`: ore frequency and heights, paw pickaxe speed, how often wolves spawn, their pack size and how far they notice players, how herders look after animals and how much food they share, how far guardians notice hostile mobs, how fast residents heal, when they hide and run away from wolves, how far apart settlements are and how big they get, how often cubs are born, who they are and how fast they grow up, how often raids happen and how big they are, how far companions pick up items, what the parts of a fursuit do, and all reputation points and levels. Ore and settlement distance changes only affect newly generated chunks. Changes of wolf packs and settlement distances need a world restart.

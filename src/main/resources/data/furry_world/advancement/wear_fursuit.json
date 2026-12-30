@@ -1,0 +1,45 @@
+{
+  "parent": "furry_world:craft_fursuit",
+  "display": {
+    "icon": {
+      "id": "furry_world:fursuit_head"
+    },
+    "title": {
+      "translate": "advancements.furry_world.wear_fursuit.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.wear_fursuit.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "dressed": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "furry_world:fursuit_head"
+              },
+              "chest": {
+                "items": "furry_world:fursuit_body"
+              },
+              "legs": {
+                "items": "furry_world:fursuit_legs"
+              },
+              "feet": {
+                "items": "furry_world:fursuit_paws"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

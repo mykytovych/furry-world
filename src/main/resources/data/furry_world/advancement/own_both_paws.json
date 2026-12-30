@@ -1,0 +1,33 @@
+{
+  "parent": "furry_world:mine_uwunite",
+  "display": {
+    "icon": {
+      "id": "furry_world:uwunite_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.furry_world.own_both_paws.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.own_both_paws.description"
+    }
+  },
+  "criteria": {
+    "has_paws": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:owonite_pickaxe"
+            ]
+          },
+          {
+            "items": [
+              "furry_world:uwunite_pickaxe"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

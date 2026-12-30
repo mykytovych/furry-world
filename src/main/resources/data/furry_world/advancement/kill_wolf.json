@@ -1,0 +1,28 @@
+{
+  "parent": "furry_world:root",
+  "display": {
+    "icon": {
+      "id": "furry_world:owonite_sword"
+    },
+    "title": {
+      "translate": "advancements.furry_world.kill_wolf.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.kill_wolf.description"
+    }
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "furry_world:wolf"
+          }
+        }
+      }
+    }
+  }
+}

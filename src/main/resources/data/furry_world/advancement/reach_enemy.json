@@ -1,0 +1,23 @@
+{
+  "parent": "furry_world:find_settlement",
+  "display": {
+    "icon": {
+      "id": "minecraft:wither_rose"
+    },
+    "title": {
+      "translate": "advancements.furry_world.reach_enemy.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.reach_enemy.description"
+    },
+    "hidden": true
+  },
+  "criteria": {
+    "enemy": {
+      "trigger": "furry_world:reputation",
+      "conditions": {
+        "level": "enemy"
+      }
+    }
+  }
+}

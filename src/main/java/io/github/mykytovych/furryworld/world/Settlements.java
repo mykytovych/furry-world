@@ -3,9 +3,11 @@ package io.github.mykytovych.furryworld.world;
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.entity.ResidentEntity;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.SettlementData.PlayerRecord;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -90,8 +92,12 @@ public final class Settlements {
 
     /** Shows a message above the hotbar to everybody in the settlement. */
     public static void announce(ServerLevel level, BlockPos stand, Component message) {
+        getPlayersInside(level, stand).forEach(player -> player.sendOverlayMessage(message));
+    }
+
+    public static List<ServerPlayer> getPlayersInside(ServerLevel level, BlockPos stand) {
         int radius = getSize(level, stand).radius();
-        level.getPlayers(player -> stand.closerToCenterThan(player.position(), radius)).forEach(player -> player.sendOverlayMessage(message));
+        return level.getPlayers(player -> stand.closerToCenterThan(player.position(), radius));
     }
 
     public static void addResident(ServerLevel level, BlockPos stand, UUID resident) {
@@ -164,6 +170,7 @@ public final class Settlements {
             return;
         }
         ReputationLevel newLevel = ReputationLevel.of(playerRecord.reputation);
+        ModTriggers.REPUTATION.get().trigger(player, newLevel);
         String key = newLevel == oldLevel ? "message.furry_world.reputation" : "message.furry_world.reputation.new_level";
         player.sendOverlayMessage(Component.translatable(key, String.format("%+d", change), playerRecord.reputation,
                 newLevel.displayName().withStyle(newLevel.color())).withStyle(change > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));

@@ -1,17 +1,21 @@
 package io.github.mykytovych.furryworld.world;
 
+import com.mojang.serialization.Codec;
 import io.github.mykytovych.furryworld.ServerConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.StringRepresentable;
 
 /** How a settlement treats a player, from the worst to the best. */
-public enum ReputationLevel {
+public enum ReputationLevel implements StringRepresentable {
     ENEMY("enemy", ChatFormatting.RED),
     STRANGER("stranger", ChatFormatting.GRAY),
     ACQUAINTANCE("acquaintance", ChatFormatting.YELLOW),
     FRIEND("friend", ChatFormatting.GREEN),
     FAMILY("family", ChatFormatting.AQUA);
+
+    public static final Codec<ReputationLevel> CODEC = StringRepresentable.fromEnum(ReputationLevel::values);
 
     private final String name;
     private final ChatFormatting color;
@@ -40,6 +44,12 @@ public enum ReputationLevel {
             case FRIEND -> ServerConfig.REPUTATION_FRIEND.get();
             case FAMILY -> ServerConfig.REPUTATION_FAMILY.get();
         };
+    }
+
+    /** The name is used in advancement files and translation keys. */
+    @Override
+    public String getSerializedName() {
+        return name;
     }
 
     public ChatFormatting color() {

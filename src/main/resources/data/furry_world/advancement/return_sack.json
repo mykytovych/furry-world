@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:kill_wolf",
+  "display": {
+    "icon": {
+      "id": "furry_world:stolen_sack"
+    },
+    "title": {
+      "translate": "advancements.furry_world.return_sack.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.return_sack.description"
+    }
+  },
+  "criteria": {
+    "return_sack": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "return_sack"
+      }
+    }
+  }
+}

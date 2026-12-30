@@ -1,0 +1,30 @@
+{
+  "parent": "furry_world:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:spruce_door"
+    },
+    "title": {
+      "translate": "advancements.furry_world.find_settlement.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.find_settlement.description"
+    }
+  },
+  "criteria": {
+    "visited": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "furry_world:settlement"
+            }
+          }
+        }
+      }
+    }
+  }
+}

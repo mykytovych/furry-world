@@ -1,0 +1,31 @@
+{
+  "parent": "furry_world:find_settlement",
+  "display": {
+    "icon": {
+      "id": "minecraft:jack_o_lantern"
+    },
+    "title": {
+      "translate": "advancements.furry_world.find_dappled_settlement.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.find_dappled_settlement.description"
+    }
+  },
+  "criteria": {
+    "visited": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "furry_world:settlement",
+              "biomes": "minecraft:dappled_forest"
+            }
+          }
+        }
+      }
+    }
+  }
+}

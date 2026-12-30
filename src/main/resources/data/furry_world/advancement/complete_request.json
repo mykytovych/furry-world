@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:find_settlement",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.furry_world.complete_request.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.complete_request.description"
+    }
+  },
+  "criteria": {
+    "complete_request": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "complete_request"
+      }
+    }
+  }
+}

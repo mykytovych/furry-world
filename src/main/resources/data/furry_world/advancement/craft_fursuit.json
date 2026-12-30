@@ -1,0 +1,31 @@
+{
+  "parent": "furry_world:reach_acquaintance",
+  "display": {
+    "icon": {
+      "id": "furry_world:fursuit_paws"
+    },
+    "title": {
+      "translate": "advancements.furry_world.craft_fursuit.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.craft_fursuit.description"
+    }
+  },
+  "criteria": {
+    "has_part": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:fursuit_head",
+              "furry_world:fursuit_body",
+              "furry_world:fursuit_legs",
+              "furry_world:fursuit_paws"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

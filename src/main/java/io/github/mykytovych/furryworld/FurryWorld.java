@@ -12,6 +12,7 @@ import io.github.mykytovych.furryworld.registry.ModItems;
 import io.github.mykytovych.furryworld.registry.ModPlacementModifiers;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
 import io.github.mykytovych.furryworld.registry.ModStructures;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.SettlementRequest;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -36,6 +37,7 @@ public final class FurryWorld {
         ModPoiTypes.TYPES.register(modEventBus);
         ModStructures.register(modEventBus);
         ModAttachments.TYPES.register(modEventBus);
+        ModTriggers.TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
         modEventBus.addListener(ModPayloads::register);
