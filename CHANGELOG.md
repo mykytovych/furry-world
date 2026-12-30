@@ -2,7 +2,7 @@
 
 This is the changelog for Minecraft 1.21.1. The version for Minecraft 26.4.1 has [its own](https://github.com/mykytovych/furry-world/blob/mc-26.4.1/CHANGELOG.md).
 
-## Unreleased
+## 0.1.1 - 2026-12-30
 
 ### Added
 
