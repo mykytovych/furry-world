@@ -15,14 +15,18 @@ import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -82,6 +86,7 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
     @Nullable
     private BlockPos lastPlace;
     private int lostChecks;
+    protected final SmallTalk smallTalk = new SmallTalk(this);
 
     protected ResidentEntity(EntityType<? extends ResidentEntity<V>> type, Level level) {
         super(type, level);
@@ -229,6 +234,23 @@ public abstract class ResidentEntity<V extends Enum<V> & StringRepresentable> ex
             }
         }
         return false;
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            getLookControl().setLookAt(player);
+            serverPlayer.sendOverlayMessage(answer(serverPlayer));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** What he says when a player talks to him. Some residents also do something for the player. */
+    protected Component answer(ServerPlayer player) {
+        return isBaby() ? smallTalk.hint(player, "message.furry_world.cub") : smallTalk.line(player);
     }
 
     /** A resident who left his settlement for a while does not hide in its houses. */

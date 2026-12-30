@@ -1,0 +1,26 @@
+{
+  "parent": "furry_world:disenchant",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": {
+      "translate": "advancements.furry_world.disenchant_at_top_price.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.disenchant_at_top_price.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "disenchant_at_top_price": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "disenchant_at_top_price"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

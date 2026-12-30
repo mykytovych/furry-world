@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:own_disenchantvil",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancements.furry_world.disenchant.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.disenchant.description"
+    }
+  },
+  "criteria": {
+    "disenchant": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "disenchant"
+      }
+    }
+  }
+}

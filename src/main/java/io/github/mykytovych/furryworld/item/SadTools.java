@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,6 +55,10 @@ public final class SadTools {
         // The game has already slowed the player down for being underwater, and tears do not mind water.
         double slowdown = player.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
         return (float) (slowdown > 0.0 && slowdown < 1.0 ? multiplier / slowdown : multiplier);
+    }
+
+    public static boolean isCryingPickaxe(ItemStack stack) {
+        return stack.is(ItemTags.PICKAXES) && stack.is(ModTags.SAD_TOOLS) && isCrying(stack);
     }
 
     private static boolean isCrying(ItemStack tool) {
