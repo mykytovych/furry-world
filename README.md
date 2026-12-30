@@ -13,7 +13,7 @@ The mod is in beta: balance may still change between versions, so back up worlds
 | ![Beaver, fox, bear, dog and mole with two cubs](docs/images/residents.jpg) Residents and cubs | ![Wolves with clubs attack the square](docs/images/raid.jpg) A raid of barbarian wolves |
 | ![Reputation, requests and patterns on the stand](docs/images/stand.jpg) The settlement stand | ![A player in a white and pink fursuit next to a fox](docs/images/fursuit.jpg) The fursuit |
 
-![Owonite, UwUnite and ToTonite with their tools](docs/images/tools.png)
+![Owonite, UwUnite and ToTonite with their tools](docs/images/tools.jpg)
 
 ## Installation
 
