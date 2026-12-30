@@ -1,10 +1,18 @@
 package io.github.mykytovych.furryworld.menu;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.advancement.Deed;
+import io.github.mykytovych.furryworld.advancement.DeedTrigger;
 import io.github.mykytovych.furryworld.block.DisenchantvilBlock;
+import io.github.mykytovych.furryworld.registry.ModBlocks;
 import io.github.mykytovych.furryworld.registry.ModMenus;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
+import io.github.mykytovych.furryworld.world.ReputationEvents;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -165,10 +173,26 @@ public class DisenchantvilMenu extends AbstractContainerMenu {
             BlockState state = level.getBlockState(pos);
             boolean wearsOut = !player.hasInfiniteMaterials() && level.getRandom().nextDouble() < ServerConfig.DISENCHANTVIL_WEAR_CHANCE.get();
             level.levelEvent(LevelEvent.SOUND_ANVIL_USED, pos, 0);
-            if (wearsOut && state.getBlock() instanceof DisenchantvilBlock) {
-                DisenchantvilBlock.wearOut(level, pos, state);
+            boolean broke = wearsOut && state.getBlock() instanceof DisenchantvilBlock && DisenchantvilBlock.wearOut(level, pos, state);
+            if (player instanceof ServerPlayer serverPlayer) {
+                noticeDeeds(serverPlayer, (ServerLevel) level, pos, offer, broke);
             }
         });
+    }
+
+    private static void noticeDeeds(ServerPlayer player, ServerLevel level, BlockPos pos, EnchantmentOffer offer, boolean broke) {
+        DeedTrigger trigger = ModTriggers.DEED.get();
+        trigger.trigger(player, Deed.DISENCHANT);
+        // A forge is the only building with this block. By now it may be chipped, unlike in the file of the building.
+        if (ReputationEvents.isPartOfBuilding(level, pos, ModBlocks.DISENCHANTVIL.get().defaultBlockState())) {
+            trigger.trigger(player, Deed.DISENCHANT_IN_FORGE);
+        }
+        if (!player.hasInfiniteMaterials() && offer.cost() > 0 && offer.cost() >= ServerConfig.DISENCHANTVIL_MAX_COST.get()) {
+            trigger.trigger(player, Deed.DISENCHANT_AT_TOP_PRICE);
+        }
+        if (broke) {
+            trigger.trigger(player, Deed.BREAK_DISENCHANTVIL);
+        }
     }
 
     @Override

@@ -31,6 +31,7 @@ Settlements appear only in newly generated chunks. `/locate structure furry_worl
 - **Growing settlements**: while a settlement has a free bed under a roof, two adults raise a cub there about every 5 minutes. The cub may be a fox, a dog, a bear, a mole or a beaver, plays tag with others and grows up in one game day. To make room for more residents, build any house with a bed nearby: it becomes a part of the settlement, and the border moves outwards with it. The stand shows how many residents and beds there are.
 - **Reputation**: every settlement remembers each player separately. Use the stand to see your reputation and to complete daily requests. Killing wolves nearby and bringing back what they stole helps too. Hitting residents, taking things from the storage chest and breaking buildings makes it worse. Bears attack enemies, and those with a job share only with acquaintances. If nobody is left alive in a settlement, its requests stop and your reputation there no longer changes.
 - **Raids**: on some nights a pack of 4-6 wolves attacks a settlement while a player is there. A bar at the top of the screen shows how many of them are left. After a minute the wolves start to glow, and the bears go and look for them. Kill the whole pack, and everybody who hurt at least one wolf gets reputation. Everybody except the bears hides during a raid and runs away from wolves that get close. The game rules `disableRaids` and `doMobSpawning` turn night raids off.
+- **Talking**: right-click a resident and he has something to say. A lazy fox, a caring dog, a stern bear, a grumpy mole and a pedantic beaver all talk in their own way, and more warmly as your reputation grows. He also notices the night, the rain, wolves, your fursuit and a crying pickaxe.
 - **Companion**: a fox travels with friends of his settlement. Right-click him to take him along. He follows you, picks up items around you and brings them over, but leaves things that players threw away. Right-click him again to make him wait, and sneak and right-click to send him home. You can have one companion at a time. If monsters or an accident would kill him, he drops his bag and flees home. He does not travel to other dimensions.
 - **Owonite**: an ore about as common as iron, but found deeper (most common around Y -24). You need an iron pickaxe or better to mine it.
 - **Owonite tools**: sword, paw pickaxe, axe, shovel and hoe. They are slightly better than iron and weaker than diamond. The paw pickaxe digs faster than the other tools.
@@ -53,7 +54,7 @@ The dog and the bear have three fur colors each. Every resident slowly heals whe
 
 ## Advancements
 
-The mod has its own tab with 21 advancements: for finding settlements and making friends there, fighting barbarian wolves, mining the new ores and wearing a fursuit, even against the Ender Dragon. Two of them are hidden. The hardest ones give some experience.
+The mod has its own tab with 26 advancements: for finding settlements and making friends there, fighting barbarian wolves, mining the new ores, working on a Disenchantvil and wearing a fursuit, even against the Ender Dragon. Three of them are hidden. The hardest ones give some experience.
 
 ## Settings
 

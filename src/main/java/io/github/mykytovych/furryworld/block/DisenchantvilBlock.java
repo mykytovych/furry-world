@@ -48,8 +48,8 @@ public class DisenchantvilBlock extends AnvilBlock {
         super.onLand(level, pos, state, replacedState, entity);
     }
 
-    /** Chips the block, or breaks it when it is already damaged. */
-    public static void wearOut(Level level, BlockPos pos, BlockState state) {
+    /** Chips the block, or breaks it when it is already damaged. Returns whether it broke. */
+    public static boolean wearOut(Level level, BlockPos pos, BlockState state) {
         BlockState worn = nextStage(state);
         if (worn == null) {
             level.removeBlock(pos, false);
@@ -57,6 +57,7 @@ public class DisenchantvilBlock extends AnvilBlock {
         } else {
             level.setBlock(pos, worn, Block.UPDATE_CLIENTS);
         }
+        return worn == null;
     }
 
     @Nullable

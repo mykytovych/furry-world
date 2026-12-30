@@ -13,15 +13,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -70,33 +67,22 @@ public abstract class SharingResidentEntity<V extends Enum<V> & StringRepresenta
                 .create(LootContextParamSets.GIFT));
     }
 
+    /** Gives the player his gift, if they may have one. */
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
-        }
-        if (player instanceof ServerPlayer serverPlayer) {
-            getLookControl().setLookAt(player);
-            serverPlayer.displayClientMessage(share(serverPlayer), true);
-        }
-        return InteractionResult.sidedSuccess(level().isClientSide());
-    }
-
-    /** Gives the player his gift, if they may have one, and returns what he says. */
-    private Component share(ServerPlayer player) {
+    protected Component answer(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         BlockPos stand = getHome();
         if (isBaby()) {
-            return Component.translatable("message.furry_world.cub");
+            return super.answer(player);
         }
         if (stand == null) {
-            return Component.translatable("message.furry_world.gift.no_settlement");
+            return smallTalk.hint(player, "message.furry_world.gift.no_settlement");
         }
         if (ReputationLevel.of(Settlements.getReputation(level, stand, player.getUUID())).compareTo(ReputationLevel.ACQUAINTANCE) < 0) {
-            return Component.translatable("message.furry_world.gift.stranger", ReputationLevel.ACQUAINTANCE.minPoints());
+            return smallTalk.hint(player, "message.furry_world.gift.stranger", ReputationLevel.ACQUAINTANCE.minPoints());
         }
         if (!Settlements.takeDailyGift(level, stand, player.getUUID(), gift())) {
-            return Component.translatable("message.furry_world.gift.come_tomorrow." + gift().getSerializedName());
+            return smallTalk.hint(player, "message.furry_world.gift.come_tomorrow." + gift().getSerializedName());
         }
         createGift(level).forEach(stack -> ItemHandlerHelper.giveItemToPlayer(player, stack));
         ModTriggers.DEED.get().trigger(player, gift().deed());

@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:disenchant",
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.furry_world.disenchant_in_forge.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.disenchant_in_forge.description"
+    }
+  },
+  "criteria": {
+    "disenchant_in_forge": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "disenchant_in_forge"
+      }
+    }
+  }
+}

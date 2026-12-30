@@ -97,7 +97,7 @@ public final class ReputationEvents {
     }
 
     /** Compares the block with the structure file, so blocks placed by players do not count. */
-    private static boolean isPartOfBuilding(ServerLevel level, BlockPos pos, BlockState state) {
+    public static boolean isPartOfBuilding(ServerLevel level, BlockPos pos, BlockState state) {
         StructureStart start = level.structureManager().getStructureWithPieceAt(pos, structure -> structure.value() instanceof SettlementStructure);
         if (!start.isValid()) {
             return false;
