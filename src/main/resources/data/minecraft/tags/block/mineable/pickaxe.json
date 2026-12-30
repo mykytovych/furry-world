@@ -5,6 +5,9 @@
     "furry_world:uwunite_ore",
     "furry_world:deepslate_uwunite_ore",
     "furry_world:totonite_ore",
-    "furry_world:deepslate_totonite_ore"
+    "furry_world:deepslate_totonite_ore",
+    "furry_world:owonite_block",
+    "furry_world:uwunite_block",
+    "furry_world:totonite_block"
   ]
 }

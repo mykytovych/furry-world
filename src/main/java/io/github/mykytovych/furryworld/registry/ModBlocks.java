@@ -3,6 +3,7 @@ package io.github.mykytovych.furryworld.registry;
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.block.SettlementStandBlock;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -60,6 +61,10 @@ public final class ModBlocks {
                     .strength(4.5F, 3.0F)
                     .sound(SoundType.DEEPSLATE)));
 
+    public static final DeferredBlock<Block> OWONITE_BLOCK = registerMineralBlock("owonite_block", MapColor.COLOR_PINK);
+    public static final DeferredBlock<Block> UWUNITE_BLOCK = registerMineralBlock("uwunite_block", MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<Block> TOTONITE_BLOCK = registerMineralBlock("totonite_block", MapColor.EMERALD);
+
     /** It cannot be broken in survival: every settlement always keeps its stand. */
     public static final DeferredBlock<SettlementStandBlock> SETTLEMENT_STAND = BLOCKS.registerBlock("settlement_stand",
             SettlementStandBlock::new, BlockBehaviour.Properties.of()
@@ -71,5 +76,14 @@ public final class ModBlocks {
                     .pushReaction(PushReaction.BLOCK));
 
     private ModBlocks() {
+    }
+
+    /** As hard as vanilla blocks of iron, gold or diamond. */
+    private static DeferredBlock<Block> registerMineralBlock(String name, MapColor color) {
+        return BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .requiresCorrectToolForDrops()
+                .strength(5.0F, 6.0F)
+                .sound(SoundType.METAL));
     }
 }
