@@ -1,10 +1,12 @@
 package io.github.mykytovych.furryworld.entity;
 
+import io.github.mykytovych.furryworld.advancement.Deed;
 import io.github.mykytovych.furryworld.entity.ai.CollectLootGoal;
 import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.FollowOwnerGoal;
 import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
 import io.github.mykytovych.furryworld.registry.ModAttachments;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.ReputationLevel;
 import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.UUID;
@@ -147,6 +149,7 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         entityData.set(COMPANION, true);
         clearRestriction();
         player.setData(ModAttachments.COMPANION, getUUID());
+        ModTriggers.DEED.get().trigger(player, Deed.TAKE_COMPANION);
         playSound(SoundEvents.FOX_AMBIENT);
         return Component.translatable("message.furry_world.companion.joined");
     }

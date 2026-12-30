@@ -2,10 +2,12 @@ package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.advancement.Deed;
 import io.github.mykytovych.furryworld.entity.ai.BushAvoidingNavigation;
 import io.github.mykytovych.furryworld.entity.ai.DetectionTargetGoal;
 import io.github.mykytovych.furryworld.entity.ai.RaidSettlementGoal;
 import io.github.mykytovych.furryworld.item.FursuitItem;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.SettlementRaids;
 import io.github.mykytovych.furryworld.world.Settlements;
 import net.minecraft.Util;
@@ -20,6 +22,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -64,6 +67,8 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
     private static final ResourceKey<LootTable> RAIDER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath(FurryWorld.MOD_ID, "entities/wolf_raider"));
     private static final int RAID_CHECK_INTERVAL = 40;
+    private static final int MEETING_CHECK_INTERVAL = 20;
+    private static final double MEETING_DISTANCE = 4.0;
     private static final String ATTACK_CONTROLLER = "attack";
     private static final String SWING_ANIMATION = "swing";
     private static final int ANIMATION_BLEND_TICKS = 5;
@@ -139,6 +144,15 @@ public class WolfEntity extends Monster implements GeoEntity, VariantHolder<Wolf
         if (raidTarget != null && tickCount % RAID_CHECK_INTERVAL == 0 && !SettlementRaids.isActive((ServerLevel) level(), raidTarget)) {
             raidTarget = null;
         }
+        if (tickCount % MEETING_CHECK_INTERVAL == 0) {
+            ((ServerLevel) level()).getPlayers(this::isCalmAbout).forEach(player -> ModTriggers.DEED.get().trigger(player, Deed.MEET_CALM_WOLF));
+        }
+    }
+
+    /** Whether the player stands right in front of him and only the fursuit stops him from attacking. */
+    private boolean isCalmAbout(ServerPlayer player) {
+        return closerThan(player, MEETING_DISTANCE) && FursuitItem.isWearingFullSuit(player) && !player.isCreative() && !player.isSpectator()
+                && getTarget() != player && getLastHurtByMob() != player && hasLineOfSight(player);
     }
 
     /** A raider does not disappear when players are far away. */

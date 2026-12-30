@@ -1,8 +1,10 @@
 package io.github.mykytovych.furryworld.entity.ai;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.advancement.Deed;
 import io.github.mykytovych.furryworld.entity.ResidentEntity;
 import io.github.mykytovych.furryworld.registry.ModEntities;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.Settlements;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -141,6 +143,7 @@ public class RaiseCubGoal extends Goal {
         level.addFreshEntityWithPassengers(cub);
         showHearts(cub);
         Settlements.postponeBirths(level, stand);
+        Settlements.getPlayersInside(level, stand).forEach(player -> ModTriggers.DEED.get().trigger(player, Deed.WELCOME_CUB));
         Settlements.announce(level, stand, Component.translatable("message.furry_world.cub.born", type.getDescription()));
         return true;
     }

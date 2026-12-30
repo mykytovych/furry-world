@@ -1,0 +1,30 @@
+{
+  "parent": "furry_world:mine_owonite",
+  "display": {
+    "icon": {
+      "id": "furry_world:totonite"
+    },
+    "title": {
+      "translate": "advancements.furry_world.mine_totonite.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.mine_totonite.description"
+    }
+  },
+  "criteria": {
+    "has_totonite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:totonite",
+              "furry_world:totonite_ore",
+              "furry_world:deepslate_totonite_ore"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

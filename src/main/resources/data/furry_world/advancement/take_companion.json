@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:reach_friend",
+  "display": {
+    "icon": {
+      "id": "minecraft:sweet_berries"
+    },
+    "title": {
+      "translate": "advancements.furry_world.take_companion.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.take_companion.description"
+    }
+  },
+  "criteria": {
+    "take_companion": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "take_companion"
+      }
+    }
+  }
+}
