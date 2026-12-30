@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    " i ",
+    "iii"
+  ],
+  "key": {
+    "B": "furry_world:totonite_block",
+    "i": "furry_world:totonite"
+  },
+  "result": {
+    "id": "furry_world:disenchantvil"
+  }
+}

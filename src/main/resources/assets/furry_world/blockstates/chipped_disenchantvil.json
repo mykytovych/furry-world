@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "furry_world:block/chipped_disenchantvil"
+    },
+    "facing=west": {
+      "model": "furry_world:block/chipped_disenchantvil",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "furry_world:block/chipped_disenchantvil",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "furry_world:block/chipped_disenchantvil",
+      "y": 270
+    }
+  }
+}

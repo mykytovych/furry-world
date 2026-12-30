@@ -63,6 +63,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DEEPSLATE_TOTONITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_TOTONITE_ORE);
     public static final DeferredItem<Item> TOTONITE = ITEMS.registerSimpleItem("totonite");
     public static final DeferredItem<BlockItem> TOTONITE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOTONITE_BLOCK);
+    public static final DeferredItem<BlockItem> DISENCHANTVIL = ITEMS.registerSimpleBlockItem(ModBlocks.DISENCHANTVIL);
+    public static final DeferredItem<BlockItem> CHIPPED_DISENCHANTVIL = ITEMS.registerSimpleBlockItem(ModBlocks.CHIPPED_DISENCHANTVIL);
+    public static final DeferredItem<BlockItem> DAMAGED_DISENCHANTVIL = ITEMS.registerSimpleBlockItem(ModBlocks.DAMAGED_DISENCHANTVIL);
 
     public static final DeferredItem<Item> TOTONITE_SWORD = ITEMS.registerItem("totonite_sword",
             Item::new, properties -> properties.sword(ModTiers.TOTONITE, 3.0F, -2.0F));
