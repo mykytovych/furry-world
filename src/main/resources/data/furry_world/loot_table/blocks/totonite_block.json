@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "furry_world:totonite_block"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "furry_world:blocks/totonite_block"
+}

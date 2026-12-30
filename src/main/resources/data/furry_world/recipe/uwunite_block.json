@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "furry_world:uwunite"
+    }
+  },
+  "result": {
+    "id": "furry_world:uwunite_block"
+  }
+}
