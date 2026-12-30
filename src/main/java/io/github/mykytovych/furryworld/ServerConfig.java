@@ -109,6 +109,33 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("The disenchantvil moves an enchantment to a book for experience levels.",
+                "Price = base_cost + power_cost * power + rarity_cost * (rarity - 1). Power is the enchanting table level where the enchantment",
+                "starts to appear (45 for Sharpness V, 25 for Mending), rarity is 1 for common, 2, 4 or 8 for the rarest.").push("disenchantvil");
+    }
+
+    public static final ModConfigSpec.IntValue DISENCHANTVIL_BASE_COST = BUILDER
+            .comment("Levels that every enchantment costs.")
+            .defineInRange("base_cost", 2, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue DISENCHANTVIL_POWER_COST = BUILDER
+            .comment("Levels for each point of power. 0 makes strong enchantments as cheap as weak ones.")
+            .defineInRange("power_cost", 0.3, 0.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue DISENCHANTVIL_RARITY_COST = BUILDER
+            .comment("Levels for each point of rarity above common.")
+            .defineInRange("rarity_cost", 2.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue DISENCHANTVIL_MAX_COST = BUILDER
+            .comment("No enchantment costs more levels than this.")
+            .defineInRange("max_cost", 30, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue DISENCHANTVIL_WEAR_CHANCE = BUILDER
+            .comment("The chance that a use chips the block, like a vanilla anvil. 0 makes it last forever.")
+            .defineInRange("wear_chance", 0.12, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
         BUILDER.comment("Barbarian wolves. Restart the world after changing the spawn numbers.").push("wolves");
     }
 
@@ -208,6 +235,10 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue SETTLEMENT_LARGE_CHANCE = BUILDER
             .comment("How many of the settlements are large. The rest are medium.")
             .defineInRange("large_chance", 0.3, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SETTLEMENT_FORGE_CHANCE = BUILDER
+            .comment("How many of the medium settlements have a forge with a disenchantvil. Large ones always have it, small ones never do.")
+            .defineInRange("forge_chance", 0.5, 0.0, 1.0);
 
     public static final ModConfigSpec.IntValue SETTLEMENT_RADIUS = BUILDER
             .comment("Size of the smallest settlement: how far from the stand, in blocks, residents walk. Beds under a roof make it bigger.")

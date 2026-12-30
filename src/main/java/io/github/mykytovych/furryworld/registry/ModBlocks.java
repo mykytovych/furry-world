@@ -1,6 +1,7 @@
 package io.github.mykytovych.furryworld.registry;
 
 import io.github.mykytovych.furryworld.FurryWorld;
+import io.github.mykytovych.furryworld.block.DisenchantvilBlock;
 import io.github.mykytovych.furryworld.block.SettlementStandBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -65,6 +66,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> UWUNITE_BLOCK = registerMineralBlock("uwunite_block", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<Block> TOTONITE_BLOCK = registerMineralBlock("totonite_block", MapColor.EMERALD);
 
+    public static final DeferredBlock<DisenchantvilBlock> DISENCHANTVIL = registerDisenchantvil("disenchantvil");
+    public static final DeferredBlock<DisenchantvilBlock> CHIPPED_DISENCHANTVIL = registerDisenchantvil("chipped_disenchantvil");
+    public static final DeferredBlock<DisenchantvilBlock> DAMAGED_DISENCHANTVIL = registerDisenchantvil("damaged_disenchantvil");
+
     /** It cannot be broken in survival: every settlement always keeps its stand. */
     public static final DeferredBlock<SettlementStandBlock> SETTLEMENT_STAND = BLOCKS.registerBlock("settlement_stand",
             SettlementStandBlock::new, BlockBehaviour.Properties.of()
@@ -85,5 +90,15 @@ public final class ModBlocks {
                 .requiresCorrectToolForDrops()
                 .strength(5.0F, 6.0F)
                 .sound(SoundType.METAL));
+    }
+
+    /** The same numbers as in the vanilla anvil. */
+    private static DeferredBlock<DisenchantvilBlock> registerDisenchantvil(String name) {
+        return BLOCKS.registerBlock(name, DisenchantvilBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.EMERALD)
+                .requiresCorrectToolForDrops()
+                .strength(5.0F, 1200.0F)
+                .sound(SoundType.ANVIL)
+                .pushReaction(PushReaction.BLOCK));
     }
 }
