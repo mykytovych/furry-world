@@ -1,0 +1,26 @@
+{
+  "parent": "furry_world:reach_friend",
+  "display": {
+    "icon": {
+      "id": "furry_world:fursuit_head_pattern"
+    },
+    "title": {
+      "translate": "advancements.furry_world.reach_family.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.reach_family.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "family": {
+      "trigger": "furry_world:reputation",
+      "conditions": {
+        "level": "family"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

@@ -1,9 +1,11 @@
 package io.github.mykytovych.furryworld.world;
 
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.advancement.Deed;
 import io.github.mykytovych.furryworld.item.FursuitPart;
 import io.github.mykytovych.furryworld.network.StandPayload;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.SettlementData.PlayerRecord;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,6 +34,8 @@ public final class SettlementRequests {
 
     /** Shows the stand to the player. */
     public static void openStand(ServerPlayer player, BlockPos stand) {
+        // The player may have earned the reputation before there were advancements for it.
+        ModTriggers.REPUTATION.get().trigger(player, ReputationLevel.of(Settlements.getReputation(player.serverLevel(), stand, player.getUUID())));
         sendStand(player, stand, true);
     }
 
@@ -49,6 +53,7 @@ public final class SettlementRequests {
                         player.inventoryMenu.getCraftSlots());
                 Settlements.getRecordOfToday(level, stand, player.getUUID()).completedRequests |= 1 << index;
                 Settlements.changeReputation(player, stand, ServerConfig.REPUTATION_REQUEST.get());
+                ModTriggers.DEED.get().trigger(player, Deed.COMPLETE_REQUEST);
                 level.playSound(null, stand, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
             }
         }
@@ -79,6 +84,7 @@ public final class SettlementRequests {
         int count = sacks.getCount();
         sacks.shrink(count);
         Settlements.changeReputation(player, stand, count * ServerConfig.REPUTATION_STOLEN_SACK.get());
+        ModTriggers.DEED.get().trigger(player, Deed.RETURN_SACK);
         level.playSound(null, stand, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
     }
 

@@ -2,12 +2,15 @@ package io.github.mykytovych.furryworld.item;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.advancement.Deed;
 import io.github.mykytovych.furryworld.registry.ModEffects;
 import io.github.mykytovych.furryworld.registry.ModTags;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -61,6 +64,16 @@ public final class SadTools {
     /** From 0 for a new tool to almost 1 for one that is about to break. */
     private static double getWear(ItemStack tool) {
         return tool.isDamageableItem() ? (double) tool.getDamageValue() / tool.getMaxDamage() : 0.0;
+    }
+
+    @SubscribeEvent
+    static void noticeTears(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % TICKS_PER_SECOND == 0) {
+            ItemStack tool = player.getMainHandItem();
+            if (tool.is(ModTags.SAD_TOOLS) && isCrying(tool)) {
+                ModTriggers.DEED.get().trigger(player, Deed.MAKE_TOOL_CRY);
+            }
+        }
     }
 
     @SubscribeEvent

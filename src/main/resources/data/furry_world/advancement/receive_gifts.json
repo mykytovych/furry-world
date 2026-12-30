@@ -1,0 +1,34 @@
+{
+  "parent": "furry_world:reach_acquaintance",
+  "display": {
+    "icon": {
+      "id": "minecraft:cookie"
+    },
+    "title": {
+      "translate": "advancements.furry_world.receive_gifts.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.receive_gifts.description"
+    }
+  },
+  "criteria": {
+    "receive_food": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "receive_food"
+      }
+    },
+    "receive_ore": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "receive_ore"
+      }
+    },
+    "receive_wood": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "receive_wood"
+      }
+    }
+  }
+}

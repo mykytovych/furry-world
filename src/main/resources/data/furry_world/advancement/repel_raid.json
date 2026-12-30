@@ -1,0 +1,26 @@
+{
+  "parent": "furry_world:kill_wolf",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.furry_world.repel_raid.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.repel_raid.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "repel_raid": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "repel_raid"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

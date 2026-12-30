@@ -1,0 +1,30 @@
+{
+  "parent": "furry_world:mine_owonite",
+  "display": {
+    "icon": {
+      "id": "furry_world:uwunite"
+    },
+    "title": {
+      "translate": "advancements.furry_world.mine_uwunite.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.mine_uwunite.description"
+    }
+  },
+  "criteria": {
+    "has_uwunite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "furry_world:uwunite",
+              "furry_world:uwunite_ore",
+              "furry_world:deepslate_uwunite_ore"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

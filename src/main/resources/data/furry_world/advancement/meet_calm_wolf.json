@@ -1,0 +1,23 @@
+{
+  "parent": "furry_world:wear_fursuit",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.furry_world.meet_calm_wolf.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.meet_calm_wolf.description"
+    },
+    "hidden": true
+  },
+  "criteria": {
+    "meet_calm_wolf": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "meet_calm_wolf"
+      }
+    }
+  }
+}

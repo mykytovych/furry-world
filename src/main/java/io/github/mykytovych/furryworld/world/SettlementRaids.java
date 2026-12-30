@@ -2,9 +2,11 @@ package io.github.mykytovych.furryworld.world;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
+import io.github.mykytovych.furryworld.advancement.Deed;
 import io.github.mykytovych.furryworld.entity.BearEntity;
 import io.github.mykytovych.furryworld.entity.WolfEntity;
 import io.github.mykytovych.furryworld.registry.ModEntities;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -136,6 +138,9 @@ public final class SettlementRaids {
             playSound(raid, SoundEvents.PLAYER_LEVELUP);
             for (UUID defender : raid.defenders) {
                 Settlements.changeReputation(level, defender, raid.stand, ServerConfig.REPUTATION_RAID_REPELLED.get());
+                if (level.getServer().getPlayerList().getPlayer(defender) instanceof ServerPlayer player) {
+                    ModTriggers.DEED.get().trigger(player, Deed.REPEL_RAID);
+                }
             }
             end(level, raid);
         } else if (duration >= (long) ServerConfig.RAID_MAX_DURATION.get() * TICKS_PER_SECOND) {

@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:find_settlement",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_bed"
+    },
+    "title": {
+      "translate": "advancements.furry_world.welcome_cub.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.welcome_cub.description"
+    }
+  },
+  "criteria": {
+    "welcome_cub": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "welcome_cub"
+      }
+    }
+  }
+}

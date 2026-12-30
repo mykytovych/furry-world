@@ -2,6 +2,7 @@ package io.github.mykytovych.furryworld.entity;
 
 import io.github.mykytovych.furryworld.entity.ai.FleeFromBarbarianGoal;
 import io.github.mykytovych.furryworld.entity.ai.HideInBuildingGoal;
+import io.github.mykytovych.furryworld.registry.ModTriggers;
 import io.github.mykytovych.furryworld.world.ReputationLevel;
 import io.github.mykytovych.furryworld.world.SettlementGift;
 import io.github.mykytovych.furryworld.world.Settlements;
@@ -98,6 +99,7 @@ public abstract class SharingResidentEntity<V extends Enum<V> & StringRepresenta
             return Component.translatable("message.furry_world.gift.come_tomorrow." + gift().getSerializedName());
         }
         createGift(level).forEach(stack -> ItemHandlerHelper.giveItemToPlayer(player, stack));
+        ModTriggers.DEED.get().trigger(player, gift().deed());
         playAmbientSound();
         playInteractAnimation();
         return Component.translatable("message.furry_world.gift." + gift().getSerializedName());

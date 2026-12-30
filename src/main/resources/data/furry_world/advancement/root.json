@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "furry_world:settlement_stand"
+    },
+    "title": {
+      "translate": "advancements.furry_world.root.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.root.description"
+    },
+    "background": "minecraft:textures/block/spruce_planks.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

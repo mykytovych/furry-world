@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:complete_request",
+  "display": {
+    "icon": {
+      "id": "furry_world:fursuit_paws_pattern"
+    },
+    "title": {
+      "translate": "advancements.furry_world.reach_acquaintance.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.reach_acquaintance.description"
+    }
+  },
+  "criteria": {
+    "acquaintance": {
+      "trigger": "furry_world:reputation",
+      "conditions": {
+        "level": "acquaintance"
+      }
+    }
+  }
+}

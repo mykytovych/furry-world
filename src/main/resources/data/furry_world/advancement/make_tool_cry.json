@@ -1,0 +1,22 @@
+{
+  "parent": "furry_world:mine_totonite",
+  "display": {
+    "icon": {
+      "id": "minecraft:ghast_tear"
+    },
+    "title": {
+      "translate": "advancements.furry_world.make_tool_cry.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.make_tool_cry.description"
+    }
+  },
+  "criteria": {
+    "make_tool_cry": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "make_tool_cry"
+      }
+    }
+  }
+}
