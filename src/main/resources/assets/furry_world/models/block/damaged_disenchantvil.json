@@ -1,0 +1,7 @@
+{
+  "parent": "furry_world:block/disenchantvil",
+  "textures": {
+    "body": "furry_world:block/damaged_disenchantvil",
+    "top": "furry_world:block/damaged_disenchantvil_top"
+  }
+}

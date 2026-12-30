@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_totonite_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "furry_world:totonite_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_totonite_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "furry_world:disenchantvil"
+    ]
+  }
+}

@@ -2,10 +2,12 @@ package io.github.mykytovych.furryworld.client;
 
 import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.registry.ModEntities;
+import io.github.mykytovych.furryworld.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = FurryWorld.MOD_ID, value = Dist.CLIENT)
 public final class ClientSetup {
@@ -20,5 +22,10 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.BEAR.get(), context -> new VariantMobRenderer<>(context, "bear", 0.6F));
         event.registerEntityRenderer(ModEntities.MOLE.get(), context -> new VariantMobRenderer<>(context, "mole", 0.45F));
         event.registerEntityRenderer(ModEntities.BEAVER.get(), context -> new VariantMobRenderer<>(context, "beaver", 0.45F));
+    }
+
+    @SubscribeEvent
+    static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.DISENCHANTVIL.get(), DisenchantvilScreen::new);
     }
 }
