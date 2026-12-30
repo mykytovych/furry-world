@@ -9,6 +9,7 @@ import io.github.mykytovych.furryworld.registry.ModCreativeTabs;
 import io.github.mykytovych.furryworld.registry.ModEffects;
 import io.github.mykytovych.furryworld.registry.ModEntities;
 import io.github.mykytovych.furryworld.registry.ModItems;
+import io.github.mykytovych.furryworld.registry.ModMenus;
 import io.github.mykytovych.furryworld.registry.ModPlacementModifiers;
 import io.github.mykytovych.furryworld.registry.ModPoiTypes;
 import io.github.mykytovych.furryworld.registry.ModStructures;
@@ -38,6 +39,7 @@ public final class FurryWorld {
         ModStructures.register(modEventBus);
         ModAttachments.TYPES.register(modEventBus);
         ModTriggers.TYPES.register(modEventBus);
+        ModMenus.TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::createAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
         modEventBus.addListener(ModPayloads::register);

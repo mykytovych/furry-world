@@ -3,6 +3,7 @@ package io.github.mykytovych.furryworld.worldgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.mykytovych.furryworld.FurryWorld;
 import io.github.mykytovych.furryworld.ServerConfig;
 import io.github.mykytovych.furryworld.registry.ModStructures;
 import java.util.Locale;
@@ -11,6 +12,9 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -35,12 +39,18 @@ public class SettlementStructure extends Structure {
     private static final int MAX_DEPTH = 2;
     private static final int MAX_DISTANCE_FROM_CENTER = 80;
     private static final int GROUND_CHECK_STEP = 16;
+    private static final ResourceKey<StructureTemplatePool> FORGE_POOL = plotPool("forge");
+    private static final ResourceKey<StructureTemplatePool> HOME_POOL = plotPool("home");
 
     private final Map<Size, Holder<StructureTemplatePool>> startPools;
 
     public SettlementStructure(StructureSettings settings, Map<Size, Holder<StructureTemplatePool>> startPools) {
         super(settings);
         this.startPools = startPools;
+    }
+
+    private static ResourceKey<StructureTemplatePool> plotPool(String name) {
+        return ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "settlement/plots/" + name));
     }
 
     @Override
@@ -51,8 +61,14 @@ public class SettlementStructure extends Structure {
             return Optional.empty();
         }
         return JigsawPlacement.addPieces(context, startPools.get(size), Optional.empty(), MAX_DEPTH, start, false,
-                Optional.of(Heightmap.Types.WORLD_SURFACE_WG), new JigsawStructure.MaxDistance(MAX_DISTANCE_FROM_CENTER), PoolAliasLookup.EMPTY,
+                Optional.of(Heightmap.Types.WORLD_SURFACE_WG), new JigsawStructure.MaxDistance(MAX_DISTANCE_FROM_CENTER), choosePools(context, size),
                 DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING);
+    }
+
+    /** A forge stands in every large settlement and in some of the medium ones. In the others its place goes to one more home. */
+    private static PoolAliasLookup choosePools(GenerationContext context, Size size) {
+        boolean hasForge = size == Size.LARGE || context.random().nextDouble() < ServerConfig.SETTLEMENT_FORGE_CHANCE.get();
+        return hasForge ? PoolAliasLookup.EMPTY : pool -> pool.equals(FORGE_POOL) ? HOME_POOL : pool;
     }
 
     /** Where there is no room for the chosen size, a smaller settlement may still fit. */
