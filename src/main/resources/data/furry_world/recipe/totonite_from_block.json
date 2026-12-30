@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "furry_world:totonite_block"
+  ],
+  "result": {
+    "id": "furry_world:totonite",
+    "count": 9
+  }
+}
