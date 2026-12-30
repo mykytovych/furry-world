@@ -1,0 +1,23 @@
+{
+  "parent": "furry_world:disenchant",
+  "display": {
+    "icon": {
+      "id": "furry_world:damaged_disenchantvil"
+    },
+    "title": {
+      "translate": "advancements.furry_world.break_disenchantvil.title"
+    },
+    "description": {
+      "translate": "advancements.furry_world.break_disenchantvil.description"
+    },
+    "hidden": true
+  },
+  "criteria": {
+    "break_disenchantvil": {
+      "trigger": "furry_world:deed",
+      "conditions": {
+        "deed": "break_disenchantvil"
+      }
+    }
+  }
+}

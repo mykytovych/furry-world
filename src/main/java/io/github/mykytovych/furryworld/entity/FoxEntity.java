@@ -21,8 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -112,20 +110,12 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
         return player != null && player.isAlive() && !player.isSpectator() ? player : null;
     }
 
+    /** Joins the player, waits for them or goes home. */
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
+    protected Component answer(ServerPlayer player) {
+        if (isBaby()) {
+            return super.answer(player);
         }
-        if (player instanceof ServerPlayer serverPlayer) {
-            getLookControl().setLookAt(player);
-            serverPlayer.displayClientMessage(isBaby() ? Component.translatable("message.furry_world.cub") : talkTo(serverPlayer), true);
-        }
-        return InteractionResult.sidedSuccess(level().isClientSide());
-    }
-
-    /** Does what the player asks for and returns the answer. */
-    private Component talkTo(ServerPlayer player) {
         if (player.getUUID().equals(owner)) {
             if (player.isSecondaryUseActive()) {
                 goHome();
@@ -133,16 +123,17 @@ public class FoxEntity extends ResidentEntity<FoxVariant> implements InventoryCa
             }
             waiting = !waiting;
             getNavigation().stop();
-            return Component.translatable(waiting ? "message.furry_world.companion.waits" : "message.furry_world.companion.follows");
+            return waiting ? Component.translatable("message.furry_world.companion.waits")
+                    : Component.translatable("message.furry_world.companion.follows", smallTalk.line(player));
         }
         if (owner != null) {
-            return Component.translatable("message.furry_world.companion.busy");
+            return smallTalk.hint(player, "message.furry_world.companion.busy");
         }
         if (getHome() == null) {
-            return Component.translatable("message.furry_world.companion.no_settlement");
+            return smallTalk.hint(player, "message.furry_world.companion.no_settlement");
         }
         if (!isTrusted(player)) {
-            return Component.translatable("message.furry_world.companion.not_friend", ReputationLevel.FRIEND.minPoints());
+            return smallTalk.hint(player, "message.furry_world.companion.not_friend", ReputationLevel.FRIEND.minPoints());
         }
         owner = player.getUUID();
         waiting = false;

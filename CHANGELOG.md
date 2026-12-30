@@ -2,13 +2,15 @@
 
 This is the changelog for Minecraft 1.21.1. The version for Minecraft 26.4.1 has [its own](https://github.com/mykytovych/furry-world/blob/mc-26.4.1/CHANGELOG.md).
 
-## Unreleased
+## 0.1.2 - 2026-12-30
 
 ### Added
 
 - Blocks of Owonite, UwUnite and ToTonite. They store nine pieces each, and beacons can stand on them.
 - The Disenchantvil: an anvil of ToTonite that moves an enchantment you pick from an item to a book for experience levels. The item stays whole, and curses stay on it.
 - A forge with a Disenchantvil and two residents. New large settlements always have it, and about half of the new medium ones do.
+- Residents talk. Every kind has a character of his own, and he talks differently to strangers and friends, at night, in the rain and during a raid.
+- Five advancements for the Disenchantvil.
 
 ## 0.1.1 - 2026-12-30
 
