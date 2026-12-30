@@ -6,6 +6,8 @@ import io.github.mykytovych.furryworld.worldgen.SettlementPlacement;
 import io.github.mykytovych.furryworld.worldgen.SettlementPoolElement;
 import io.github.mykytovych.furryworld.worldgen.SettlementStructure;
 import io.github.mykytovych.furryworld.worldgen.SettlementStyleProcessor;
+import io.github.mykytovych.furryworld.worldgen.WolfCampPlacement;
+import io.github.mykytovych.furryworld.worldgen.WolfCampStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -28,8 +30,14 @@ public final class ModStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<SettlementStructure>> SETTLEMENT =
             TYPES.register("settlement", () -> () -> SettlementStructure.CODEC);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<WolfCampStructure>> WOLF_CAMP =
+            TYPES.register("wolf_camp", () -> () -> WolfCampStructure.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends StructurePlacement>, MapCodec<SettlementPlacement>> SETTLEMENT_PLACEMENT =
             PLACEMENT_TYPES.register("settlement", () -> SettlementPlacement.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends StructurePlacement>, MapCodec<WolfCampPlacement>> WOLF_CAMP_PLACEMENT =
+            PLACEMENT_TYPES.register("wolf_camp", () -> WolfCampPlacement.CODEC);
 
     public static final DeferredHolder<StructurePoolElementType<?>, StructurePoolElementType<SettlementPoolElement>> SETTLEMENT_POOL_ELEMENT =
             POOL_ELEMENT_TYPES.register("settlement", () -> () -> SettlementPoolElement.CODEC);

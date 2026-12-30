@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -56,7 +55,7 @@ public class SettlementStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         BlockPos start = context.chunkPos().getWorldPosition();
-        Size size = isBiomeSuitable(context, start) ? chooseSize(context, start) : null;
+        Size size = StructureGround.isBiomeSuitable(context, start) ? chooseSize(context, start) : null;
         if (size == null || !startPools.containsKey(size)) {
             return Optional.empty();
         }
@@ -83,40 +82,10 @@ public class SettlementStructure extends Structure {
         return size < 0 ? null : Size.values()[size];
     }
 
-    /** The game checks the biome later anyway. Doing it first skips the slow ground check in most of the wrong places. */
-    private static boolean isBiomeSuitable(GenerationContext context, BlockPos pos) {
-        int surface = getHeight(context, pos, Heightmap.Types.WORLD_SURFACE_WG);
-        return context.validBiome().test(context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(pos.getX()),
-                QuartPos.fromBlock(surface), QuartPos.fromBlock(pos.getZ())));
-    }
-
+    /** The slope may be the same for all sizes, so a big settlement stretches over more height. */
     private static boolean isGroundSuitable(GenerationContext context, BlockPos center, int radius) {
-        int lowest = Integer.MAX_VALUE;
-        int highest = Integer.MIN_VALUE;
-        // The slope may be the same for all sizes, so a big settlement stretches over more height.
         int maxDifference = ServerConfig.SETTLEMENT_MAX_HEIGHT_DIFFERENCE.get() * radius / Size.SMALL.radius;
-        for (int x = -radius; x <= radius; x += GROUND_CHECK_STEP) {
-            for (int z = -radius; z <= radius; z += GROUND_CHECK_STEP) {
-                BlockPos pos = center.offset(x, 0, z);
-                int surface = getHeight(context, pos, Heightmap.Types.WORLD_SURFACE_WG);
-                lowest = Math.min(lowest, surface);
-                highest = Math.max(highest, surface);
-                if (highest - lowest > maxDifference || isWater(context, pos, surface)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    private static boolean isWater(GenerationContext context, BlockPos pos, int surface) {
-        // The second height lookup is slow and only needed down at the sea level.
-        return surface <= context.chunkGenerator().getSeaLevel()
-                && getHeight(context, pos, Heightmap.Types.OCEAN_FLOOR_WG) < surface;
-    }
-
-    private static int getHeight(GenerationContext context, BlockPos pos, Heightmap.Types type) {
-        return context.chunkGenerator().getFirstFreeHeight(pos.getX(), pos.getZ(), type, context.heightAccessor(), context.randomState());
+        return StructureGround.isDryAndFlat(context, center, radius, GROUND_CHECK_STEP, maxDifference);
     }
 
     @Override

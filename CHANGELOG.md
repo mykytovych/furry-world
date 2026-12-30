@@ -2,6 +2,12 @@
 
 This is the changelog for Minecraft 26.4.1. The version for Minecraft 1.21.1 has [its own](https://github.com/mykytovych/furry-world/blob/mc-1.21.1/CHANGELOG.md).
 
+## Unreleased
+
+### Added
+
+- Camps of barbarian wolves in the Overworld: tents around a fire, straw beds, a chest with plunder in the tent of the chief and sometimes barrels with supplies. Usually four to seven wolves live there and do not stray far. Camps appear only in newly generated chunks, away from settlements and villages.
+
 ## 0.1.2 - 2026-12-30
 
 ### Added
