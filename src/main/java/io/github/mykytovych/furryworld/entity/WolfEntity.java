@@ -42,6 +42,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -61,6 +62,7 @@ import org.jspecify.annotations.Nullable;
 public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVariant> {
     private static final String VARIANT_KEY = "Variant";
     private static final String RAID_TARGET_KEY = "RaidTarget";
+    private static final String CAMP_KEY = "Camp";
     /** Raiders carry more than wolves that just wander around. */
     private static final ResourceKey<LootTable> RAIDER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
             Identifier.fromNamespaceAndPath(FurryWorld.MOD_ID, "entities/wolf_raider"));
@@ -78,6 +80,10 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
     /** The stand of the settlement he raids, or null if he is on his own. */
     @Nullable
     private BlockPos raidTarget;
+
+    /** His place in a camp, or null if he has no camp. */
+    @Nullable
+    private BlockPos camp;
 
     public WolfEntity(EntityType<? extends WolfEntity> type, Level level) {
         super(type, level);
@@ -110,9 +116,10 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, false));
         goalSelector.addGoal(2, new RaidSettlementGoal(this));
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.7));
-        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.8));
+        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new DetectionTargetGoal<>(this, Player.class, player -> !FursuitItem.isWearingFullSuit(player)));
         targetSelector.addGoal(3, new DetectionTargetGoal<>(this, BearEntity.class, bear -> !bear.isBaby()));
@@ -124,6 +131,9 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
         super.onAddedToLevel();
         if (!level().isClientSide()) {
             getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(ServerConfig.WOLF_DETECTION_RADIUS.get());
+            if (camp != null) {
+                setHomeTo(camp, ServerConfig.WOLF_CAMP_RADIUS.get());
+            }
         }
     }
 
@@ -153,10 +163,19 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
                 && getTarget() != player && getLastHurtByMob() != player && hasLineOfSight(player);
     }
 
-    /** A raider does not disappear when players are far away. */
+    @Nullable
+    public BlockPos getCamp() {
+        return camp;
+    }
+
+    private boolean isWanderer() {
+        return raidTarget == null && camp == null;
+    }
+
+    /** Raiders and wolves of a camp do not disappear when players are far away. */
     @Override
     public boolean requiresCustomPersistence() {
-        return raidTarget != null || super.requiresCustomPersistence();
+        return !isWanderer() || super.requiresCustomPersistence();
     }
 
     @Override
@@ -168,18 +187,18 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
         }
     }
 
-    /** The game stops mobs from walking around when players are farther than 32 blocks. A raider keeps looking for victims. */
+    /** The game stops mobs from walking around when players are farther than 32 blocks. A raider keeps looking for victims, and camps stay alive. */
     @Override
     public void checkDespawn() {
         super.checkDespawn();
-        if (raidTarget != null) {
+        if (!isWanderer()) {
             noActionTime = 0;
         }
     }
 
     @Override
     public boolean canUsePortal(boolean allowPassengers) {
-        return raidTarget == null && super.canUsePortal(allowPassengers);
+        return isWanderer() && super.canUsePortal(allowPassengers);
     }
 
     @Override
@@ -223,6 +242,9 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType,
             @Nullable SpawnGroupData spawnGroupData) {
         setVariant(Util.getRandom(WolfVariant.values(), level.getRandom()));
+        if (spawnType == EntitySpawnReason.STRUCTURE) {
+            camp = blockPosition();
+        }
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
@@ -231,12 +253,14 @@ public class WolfEntity extends Monster implements GeoEntity, VariantMob<WolfVar
         super.addAdditionalSaveData(output);
         output.store(VARIANT_KEY, WolfVariant.CODEC, getVariant());
         output.storeNullable(RAID_TARGET_KEY, BlockPos.CODEC, raidTarget);
+        output.storeNullable(CAMP_KEY, BlockPos.CODEC, camp);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         raidTarget = input.read(RAID_TARGET_KEY, BlockPos.CODEC).orElse(null);
+        camp = input.read(CAMP_KEY, BlockPos.CODEC).orElse(null);
         input.read(VARIANT_KEY, WolfVariant.CODEC).ifPresent(this::setVariant);
     }
 

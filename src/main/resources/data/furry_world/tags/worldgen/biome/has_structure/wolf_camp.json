@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#furry_world:has_structure/settlement",
+    "minecraft:dark_forest",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_forest"
+  ]
+}
