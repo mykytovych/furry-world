@@ -164,6 +164,34 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Camps of barbarian wolves. Changes of the distances only affect newly generated chunks.").push("wolf_camps");
+    }
+
+    public static final ModConfigSpec.IntValue WOLF_CAMP_SPACING = BUILDER
+            .comment("Average distance between camps, in chunks. There are fewer of them, because many places do not fit.")
+            .worldRestart()
+            .defineInRange("spacing", 14, 4, 4096);
+
+    public static final ModConfigSpec.IntValue WOLF_CAMP_SEPARATION = BUILDER
+            .comment("Smallest distance between camps, in chunks. It has to be lower than spacing.")
+            .worldRestart()
+            .defineInRange("separation", 5, 0, 4095);
+
+    public static final ModConfigSpec.IntValue WOLF_CAMP_AVOIDED_DISTANCE = BUILDER
+            .comment("How many chunks a camp keeps away from settlements and villages.")
+            .worldRestart()
+            .defineInRange("avoided_distance", 6, 0, 16);
+
+    public static final ModConfigSpec.IntValue WOLF_CAMP_MAX_HEIGHT_DIFFERENCE = BUILDER
+            .comment("A camp appears only where the ground differs in height by no more than this many blocks.")
+            .defineInRange("max_height_difference", 8, 1, 256);
+
+    public static final ModConfigSpec.IntValue WOLF_CAMP_RADIUS = BUILDER
+            .comment("How far, in blocks, a wolf of a camp walks from his tent. When he chases somebody, he goes farther and then comes back.")
+            .defineInRange("radius", 16, 4, 64);
+
+    static {
+        BUILDER.pop();
         BUILDER.comment("All peaceful residents.").push("residents");
     }
 
